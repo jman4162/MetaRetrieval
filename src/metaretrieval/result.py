@@ -208,7 +208,8 @@ class RetrievalResult:
 
     def refit(self) -> SParameters:
         """S-parameters of a slab made of the retrieved material."""
-        r, t = slab_scattering(self.best.gamma, self.best.impedance, self.thickness)
+        with np.errstate(invalid="ignore"):  # frequencies without a value stay without one
+            r, t = slab_scattering(self.best.gamma, self.best.impedance, self.thickness)
         s = np.stack([np.stack([r, t], axis=-1), np.stack([t, r], axis=-1)], axis=-1)
         return SParameters(self.frequency, s, self.sparams.fixture, source="refit")
 

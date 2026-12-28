@@ -53,7 +53,9 @@ def invert(r: ComplexArray, t: ComplexArray) -> tuple[ComplexArray, ComplexArray
 
 def _solve(r: ComplexArray, t: ComplexArray) -> _Slab:
     z, decay = invert(r, t)
-    good = np.isfinite(decay)
+    good = np.isfinite(decay) & np.isfinite(z)
+    nothing = complex(np.nan, np.nan)
+    z, decay = np.where(good, z, nothing), np.where(good, decay, nothing)
     turns = np.zeros(r.size)
     if good.any():
         phase = decay.imag[good]
