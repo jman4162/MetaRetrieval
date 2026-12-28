@@ -122,6 +122,16 @@ def test_thick_double_negative_slab_is_ambiguous_until_a_second_thickness_settle
     np.testing.assert_allclose(settled.epsilon, both(F), rtol=1e-6)
 
 
+def test_a_second_thickness_in_a_simple_ratio_cannot_settle_the_branch_and_says_so():
+    f = np.linspace(9.6e9, 10.4e9, 41)
+    first, double, other = (slab(4 - 0.1j, 1.3, d, f=f) for d in (20e-3, 40e-3, 27e-3))
+    unclear = retrieve(first, 20e-3, second=(double, 40e-3), noise=5e-3)
+    assert unclear.verdict is Verdict.AMBIGUOUS_BRANCH
+    assert "branches fit both thicknesses" in unclear.branch_reason
+    settled = retrieve(first, 20e-3, second=(other, 27e-3), noise=5e-3)
+    np.testing.assert_allclose(settled.epsilon, 4 - 0.1j, rtol=1e-6)
+
+
 def test_noise_on_a_narrow_band_is_ambiguous():
     f = np.linspace(9.99e9, 10.01e9, 21)
     s = slab(4 - 0.05j, 1, 40e-3, f=f)

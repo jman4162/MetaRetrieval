@@ -102,16 +102,23 @@ class SParameters:
         return replace(self, s=s, corrections=(*self.corrections, note))
 
 
+_CORRECTION = "! correction:"
+
+
 def read_touchstone(path: str | Path, fixture: Fixture) -> SParameters:
     """Read a two-port Touchstone 1 file.
 
     The reference impedance in the file is ignored: waveguide and free-space data are normalized
-    to the empty fixture, whatever number the instrument writes.
+    to the empty fixture, whatever number the instrument writes. Corrections noted by
+    ``write_touchstone`` are kept.
     """
     path = Path(path)
     unit, form = 1e9, "MA"
     rows: list[list[float]] = []
+    corrections: list[str] = []
     for number, raw in enumerate(path.read_text(encoding="latin-1").splitlines(), 1):
+        if raw.startswith(_CORRECTION):
+            corrections.append(raw.removeprefix(_CORRECTION).strip())
         line = raw.split("!", 1)[0].strip()
         if not line:
             continue
@@ -138,7 +145,9 @@ def read_touchstone(path: str | Path, fixture: Fixture) -> SParameters:
         flat = (a if form == "MA" else 10 ** (a / 20)) * np.exp(1j * np.radians(b))
     # A two-port row lists S11, S21, S12, S22.
     s = flat.reshape(-1, 2, 2).transpose(0, 2, 1)
-    return SParameters(table[:, 0] * unit, s, fixture, source=path.name)
+    return SParameters(
+        table[:, 0] * unit, s, fixture, source=path.name, corrections=tuple(corrections)
+    )
 
 
 def write_touchstone(
@@ -151,9 +160,10 @@ def write_touchstone(
     out = Path(path)
     if out.suffix.lower() != ".s2p":
         out = out.with_name(out.name + ".s2p")
-    notes = [*comment.splitlines(), f"fixture: {data.fixture}", *data.corrections]
+    notes = [*comment.splitlines(), f"fixture: {data.fixture}"]
     notes.append("normalized to the air-filled fixture; the 50 below is a placeholder")
-    lines = [f"! {note}" for note in notes] + [f"# Hz S {form} R 50"]
+    lines = [f"! {note}" for note in notes]
+    lines += [f"{_CORRECTION} {text}" for text in data.corrections] + [f"# Hz S {form} R 50"]
     for f, matrix in zip(data.frequency, data.s, strict=True):
         flat = matrix.T.ravel()
         if form == "RI":

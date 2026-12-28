@@ -4,6 +4,7 @@ import argparse
 import json
 import subprocess
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import matplotlib as mpl
@@ -105,6 +106,8 @@ def test_measured_ptfe_from_warning_to_answer(capsys, tmp_path):
     status, out, _ = run(capsys, "retrieve", fixed, *base)
     assert status == 0
     assert "eps 2.059 - " in out
+    status, out, _ = run(capsys, "retrieve", fixed, *base, "--json")
+    assert [c.split()[0] for c in json.loads(out)["corrections"]] == ["sign", "reference"]
 
     status, out, _ = run(capsys, "fit", PTFE / "wr187.s2p", *base, "--json")
     assert json.loads(out)["reflection_sign"] == -1
@@ -128,7 +131,7 @@ def test_a_refused_layer_leaves_no_files(capsys, tmp_path):
 def test_corrections_are_applied_when_asked(capsys, tmp_path):
     s = Stack([Layer(2e-3, 3.5 - 0.07j)]).scattering(F, TEM())
     recorded = s.shift_planes(-1e-3, -2e-3).negate_reflection().conjugate()
-    path = write_touchstone(tmp_path / "raw.s2p", recorded)
+    path = write_touchstone(tmp_path / "raw.s2p", replace(recorded, corrections=()))
     flags = ["--conjugate", "--negate-reflection", "--shift", "1mm", "2mm"]
     status, out, _ = run(capsys, "retrieve", path, "-d", "2mm", "-x", "tem", "--json", *flags)
     data = json.loads(out)

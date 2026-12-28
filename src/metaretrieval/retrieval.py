@@ -112,7 +112,13 @@ def _decide(
         if len(left) == 1:
             return left[0], "The only branch whose material fits both thicknesses."
         chosen, reason = _decide(f, [candidates[i] for i in left], None, None, max_index)
-        return None if chosen is None else left[chosen], reason
+        if chosen is not None:
+            return left[chosen], reason
+        return None, (
+            f"{len(left)} of {len(candidates)} branches fit both thicknesses, as happens when "
+            "their ratio is close to one of small whole numbers. Try another thickness, or a "
+            "smaller max_index."
+        )
     sizes = [abs(float(np.nanmedian(c.index.real))) for c in candidates]
     small = [i for i, size in enumerate(sizes) if size <= max_index]
     if len(small) == 1:
