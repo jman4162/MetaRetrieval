@@ -50,7 +50,7 @@ Issues = "https://github.com/jman4162/MetaRetrieval/issues"
 Changelog = "https://github.com/jman4162/MetaRetrieval/blob/main/CHANGELOG.md"
 
 [dependency-groups]
-test = ["pytest>=8.3", "pytest-cov>=6.0"]
+test = ["pytest>=8.3", "pytest-cov>=6.0", "pytest-xdist>=3.6"]
 lint = ["mypy>=1.15", "ruff>=0.12"]
 # Packages that read the exports or supply an independent answer.
 consumers = ["edgecem>=0.1; python_version < '3.14'", "radiantarray>=0.1"]
