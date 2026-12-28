@@ -13,7 +13,7 @@ from scipy.optimize import OptimizeResult, least_squares
 from metaretrieval.conventions import FloatArray
 from metaretrieval.diagnostics import MISFIT
 from metaretrieval.forward import slab_scattering
-from metaretrieval.materials import POLES, Dispersion, evaluate, fit_dispersion, pack, unpack
+from metaretrieval.materials import LIMIT, POLES, Dispersion, evaluate, fit_dispersion, pack, unpack
 from metaretrieval.result import ORDER, Finding, Verdict
 from metaretrieval.retrieval import retrieve, retrieve_nonmagnetic
 from metaretrieval.sparams import SParameters
@@ -159,7 +159,10 @@ class _Problem:
         return np.array(out + ([0.0] if self.thickness_std > 0 else []))
 
     def solve(self, start: FloatArray) -> OptimizeResult:
-        return least_squares(self.residual, start, x_scale="jac", method="trf", xtol=1e-14)
+        limit = np.array([LIMIT if "_log_" in name else np.inf for name in self.names])
+        start = np.clip(start, -0.99 * limit, 0.99 * limit)
+        bounds = (-limit, limit)
+        return least_squares(self.residual, start, bounds=bounds, x_scale="jac", xtol=1e-14)
 
 
 def _count(poles: Sequence[str]) -> int:

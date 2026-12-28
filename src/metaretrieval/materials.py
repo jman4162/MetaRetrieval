@@ -26,6 +26,10 @@ class Pole:
         raise NotImplementedError
 
 
+# Bound on the logarithm of a pole parameter. A pole the data do not contain runs up to it.
+LIMIT = 30.0
+
+
 @dataclass(frozen=True)
 class Debye(Pole):
     """Relaxation: ``strength / (1 + j w tau)``, with ``tau`` in seconds."""
@@ -182,8 +186,8 @@ def fit_dispersion(
 
     best = None
     for start in _starts(f, v, names, mid):
-        lower = [-np.inf] + [-30.0] * (len(start) - 1)
-        upper = [np.inf] + [30.0] * (len(start) - 1)
+        lower = [-np.inf] + [-LIMIT] * (len(start) - 1)
+        upper = [np.inf] + [LIMIT] * (len(start) - 1)
         found = least_squares(cost, start, bounds=(lower, upper), x_scale="jac")
         if best is None or found.cost < best.cost:
             best = found

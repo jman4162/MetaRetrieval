@@ -9,6 +9,7 @@ from metaretrieval import (
     Layer,
     Lorentz,
     RectangularWaveguide,
+    SParameters,
     SplitRing,
     Stack,
     Verdict,
@@ -108,3 +109,14 @@ def test_dispersion_fit_recovers_poles():
     assert found.model.poles[0].f0 == pytest.approx(11e9, rel=1e-6)
     with pytest.raises(ValueError, match="unknown poles"):
         fit_dispersion(f, truth(f), ("gauss",))
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_a_relaxation_the_data_lack_is_reported_not_overflowed(seed):
+    rng = np.random.default_rng(seed)
+    f = np.linspace(2.6e9, 3.95e9, 101)
+    s = Stack([Layer(2e-3, 1.5)]).scattering(f, RectangularWaveguide.standard("WR-284"))
+    noise = 0.002 * (rng.normal(size=s.s.shape) + 1j * rng.normal(size=s.s.shape))
+    found = fit(SParameters(f, s.s + noise, s.fixture), 2e-3, epsilon_poles=("debye",))
+    assert np.median(found.epsilon(f).real) == pytest.approx(1.5, abs=0.02)
+    assert all(np.isfinite([pole.strength, pole.tau]).all() for pole in found.epsilon.poles)
