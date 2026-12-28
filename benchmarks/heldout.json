@@ -1,0 +1,900 @@
+{
+ "rows": [
+  {
+   "sample": "AIR",
+   "band": "WR-284",
+   "raw_verdict": "EFFECTIVE_SLAB_ONLY",
+   "raw_codes": [
+    "GAIN"
+   ],
+   "sign": 1,
+   "rms": 0.002824312075934994,
+   "rms_other_sign": 0.0029247172168388644,
+   "planes_mm": [
+    -2.37504962756136,
+    2.3470505635672034
+   ],
+   "fit_verdict": "LOCAL_MODEL_SUPPORTED",
+   "fit_eps": [
+    0.9883248776057995,
+    0.007555632799008853
+   ],
+   "verdict": "EFFECTIVE_SLAB_ONLY",
+   "codes": [
+    "GAIN"
+   ],
+   "supported": 0.808,
+   "branch": 0,
+   "eps": [
+    0.9867738533046262,
+    0.0032621812285008743
+   ],
+   "mu": [
+    0.9975848534072036,
+    0.007403716982618496
+   ],
+   "low": 0.9730002108519644,
+   "high": 0.9739204568938549
+  },
+  {
+   "sample": "AIR",
+   "band": "WR-187",
+   "raw_verdict": "LOCAL_MODEL_SUPPORTED",
+   "raw_codes": [],
+   "sign": 1,
+   "rms": 0.004751838776440011,
+   "rms_other_sign": 0.004753869174853105,
+   "planes_mm": [
+    -0.7108629788035954,
+    0.6032528138223423
+   ],
+   "fit_verdict": "LOCAL_MODEL_SUPPORTED",
+   "fit_eps": [
+    1.0029241050856101,
+    -0.00469695433259782
+   ],
+   "verdict": "LOCAL_MODEL_SUPPORTED",
+   "codes": [],
+   "supported": 1.0,
+   "branch": 0,
+   "eps": [
+    1.0025170498062093,
+    -0.0038177446715235122
+   ],
+   "mu": [
+    1.0015510679559285,
+    -0.004311997988613837
+   ],
+   "low": 1.0092679535661733,
+   "high": 0.9943518955440656
+  },
+  {
+   "sample": "AIR",
+   "band": "WR-137",
+   "raw_verdict": "EFFECTIVE_SLAB_ONLY",
+   "raw_codes": [
+    "GAIN",
+    "NOT_PASSIVE"
+   ],
+   "sign": 1,
+   "rms": 0.01743521704291049,
+   "rms_other_sign": 0.0174393560537135,
+   "planes_mm": [
+    -7.085319766979692,
+    7.05001427777917
+   ],
+   "fit_verdict": "LOCAL_MODEL_SUPPORTED",
+   "fit_eps": [
+    0.9995498935128215,
+    -0.007566525151423372
+   ],
+   "verdict": "EFFECTIVE_SLAB_ONLY",
+   "codes": [
+    "GAIN",
+    "NOT_PASSIVE"
+   ],
+   "supported": 0.448,
+   "branch": 0,
+   "eps": [
+    1.0033608236822635,
+    -0.00431595916312848
+   ],
+   "mu": [
+    0.9890190220291231,
+    -0.004396323718440506
+   ],
+   "low": 1.007987974463287,
+   "high": 1.0319574991312703
+  },
+  {
+   "sample": "PPY38_AJ_1WW",
+   "band": "WR-284",
+   "raw_verdict": "UNDERDETERMINED",
+   "raw_codes": [
+    "GAIN",
+    "REFLECTION_SIGN"
+   ],
+   "sign": -1,
+   "rms": 0.003220757653776355,
+   "rms_other_sign": 0.08886996697865066,
+   "planes_mm": [
+    -0.18134991794724636,
+    0.058181452062942424
+   ],
+   "fit_verdict": "EFFECTIVE_SLAB_ONLY",
+   "fit_eps": [
+    4.642344962571577,
+    -0.9303278439190696
+   ],
+   "verdict": "EFFECTIVE_SLAB_ONLY",
+   "codes": [
+    "GAIN"
+   ],
+   "supported": 0.424,
+   "branch": 0,
+   "eps": [
+    4.6480376612461605,
+    -0.9373090402135393
+   ],
+   "mu": [
+    0.997330622106876,
+    0.02209498369977352
+   ],
+   "low": 4.775299232549926,
+   "high": 4.581346682494244
+  },
+  {
+   "sample": "PPY38_AJ_1WW",
+   "band": "WR-187",
+   "raw_verdict": "UNDERDETERMINED",
+   "raw_codes": [
+    "REFLECTION_SIGN"
+   ],
+   "sign": -1,
+   "rms": 0.008710038879584344,
+   "rms_other_sign": 0.12419321752675526,
+   "planes_mm": [
+    0.3388455280220571,
+    -0.3657022738446525
+   ],
+   "fit_verdict": "EFFECTIVE_SLAB_ONLY",
+   "fit_eps": [
+    4.542118611251487,
+    -0.994831372594132
+   ],
+   "verdict": "LOCAL_MODEL_SUPPORTED",
+   "codes": [],
+   "supported": 1.0,
+   "branch": 0,
+   "eps": [
+    4.546560990147292,
+    -0.9628242657752977
+   ],
+   "mu": [
+    0.9994863035000324,
+    -0.03560017403853825
+   ],
+   "low": 4.699121861892367,
+   "high": 4.404089149512384
+  },
+  {
+   "sample": "PPY38_AJ_1WW",
+   "band": "WR-137",
+   "raw_verdict": "INCONSISTENT_DATA",
+   "raw_codes": [
+    "GAIN",
+    "NOT_SYMMETRIC",
+    "REFLECTION_SIGN"
+   ],
+   "sign": -1,
+   "rms": 0.019218204457186017,
+   "rms_other_sign": 0.12204288136717172,
+   "planes_mm": [
+    0.4136236270825405,
+    -0.3931034932733321
+   ],
+   "fit_verdict": "EFFECTIVE_SLAB_ONLY",
+   "fit_eps": [
+    4.225366058195418,
+    -0.84336956864905
+   ],
+   "verdict": "EFFECTIVE_SLAB_ONLY",
+   "codes": [
+    "GAIN"
+   ],
+   "supported": 0.792,
+   "branch": 0,
+   "eps": [
+    4.2423854088872295,
+    -0.8224633930440243
+   ],
+   "mu": [
+    1.0056900196067253,
+    -0.03807637142157049
+   ],
+   "low": 4.377685931687497,
+   "high": 4.2003041045559115
+  },
+  {
+   "sample": "PPY38_AJ_1WW",
+   "band": "WR-90",
+   "raw_verdict": "INCONSISTENT_DATA",
+   "raw_codes": [
+    "GAIN",
+    "NOT_RECIPROCAL",
+    "NOT_SYMMETRIC",
+    "REFLECTION_SIGN"
+   ],
+   "sign": -1,
+   "rms": 0.03342785177111583,
+   "rms_other_sign": 0.15679840663047093,
+   "planes_mm": [
+    0.1301716657225018,
+    -0.21987057738534888
+   ],
+   "fit_verdict": "EFFECTIVE_SLAB_ONLY",
+   "fit_eps": [
+    3.9778704436597434,
+    -0.7524589699217881
+   ],
+   "verdict": "INCONSISTENT_DATA",
+   "codes": [
+    "GAIN",
+    "NOT_RECIPROCAL",
+    "NOT_SYMMETRIC"
+   ],
+   "supported": 0.768,
+   "branch": 0,
+   "eps": [
+    3.974820186340359,
+    -0.6962483644740596
+   ],
+   "mu": [
+    1.001837849744502,
+    -0.03770128297656847
+   ],
+   "low": 3.982969781678112,
+   "high": 3.8104268663911265
+  },
+  {
+   "sample": "PPY38_AJ_1WW",
+   "band": "WR-62",
+   "raw_verdict": "INCONSISTENT_DATA",
+   "raw_codes": [
+    "BRANCH",
+    "NOT_PASSIVE",
+    "NOT_SYMMETRIC",
+    "PHASE_STEP"
+   ],
+   "sign": -1,
+   "rms": 0.20726617588615723,
+   "rms_other_sign": 0.2520764199892456,
+   "planes_mm": [
+    -0.2852963992962103,
+    0.017386994296760175
+   ],
+   "fit_verdict": "INCONSISTENT_DATA",
+   "fit_eps": [
+    3.902195028459232,
+    -1.07531643316368
+   ],
+   "verdict": "AMBIGUOUS_BRANCH",
+   "codes": [
+    "GAIN",
+    "NOT_PASSIVE",
+    "NOT_SYMMETRIC",
+    "PHASE_STEP"
+   ],
+   "supported": 0.0,
+   "branch": 0,
+   "eps": [
+    3.8026312338997648,
+    -0.6650979033456761
+   ],
+   "mu": [
+    1.0769615443095428,
+    -0.0016298713047348346
+   ],
+   "low": 3.79209097586656,
+   "high": 3.7392012077942454
+  },
+  {
+   "sample": "PPY38_AJ_2WW",
+   "band": "WR-284",
+   "raw_verdict": "UNDERDETERMINED",
+   "raw_codes": [
+    "REFLECTION_SIGN"
+   ],
+   "sign": -1,
+   "rms": 0.0032193816424853756,
+   "rms_other_sign": 0.1545715229468397,
+   "planes_mm": [
+    0.6633500146981453,
+    -0.7780293207135266
+   ],
+   "fit_verdict": "EFFECTIVE_SLAB_ONLY",
+   "fit_eps": [
+    7.430206762608342,
+    -2.1975976642806945
+   ],
+   "verdict": "LOCAL_MODEL_SUPPORTED",
+   "codes": [
+    "GAIN"
+   ],
+   "supported": 0.984,
+   "branch": 0,
+   "eps": [
+    7.417413510573682,
+    -2.185845183473466
+   ],
+   "mu": [
+    0.9944799504949151,
+    0.0070669815450218575
+   ],
+   "low": 7.735547257987092,
+   "high": 7.240704444292238
+  },
+  {
+   "sample": "PPY38_AJ_2WW",
+   "band": "WR-187",
+   "raw_verdict": "UNDERDETERMINED",
+   "raw_codes": [
+    "REFLECTION_SIGN"
+   ],
+   "sign": -1,
+   "rms": 0.008077881766447678,
+   "rms_other_sign": 0.16067512549740287,
+   "planes_mm": [
+    0.15210354719047242,
+    -0.16307589741232476
+   ],
+   "fit_verdict": "EFFECTIVE_SLAB_ONLY",
+   "fit_eps": [
+    5.653195371027155,
+    -1.5839335541291877
+   ],
+   "verdict": "LOCAL_MODEL_SUPPORTED",
+   "codes": [],
+   "supported": 1.0,
+   "branch": 0,
+   "eps": [
+    5.644136539859597,
+    -1.5394314962317173
+   ],
+   "mu": [
+    1.0034549673910236,
+    -0.03914979828180013
+   ],
+   "low": 5.909428190360368,
+   "high": 5.458252149466087
+  },
+  {
+   "sample": "PPY38_AJ_2WW",
+   "band": "WR-137",
+   "raw_verdict": "UNDERDETERMINED",
+   "raw_codes": [
+    "GAIN",
+    "REFLECTION_SIGN"
+   ],
+   "sign": -1,
+   "rms": 0.020279720522404846,
+   "rms_other_sign": 0.15888444383099443,
+   "planes_mm": [
+    0.23732743653414265,
+    -0.2644895137076541
+   ],
+   "fit_verdict": "EFFECTIVE_SLAB_ONLY",
+   "fit_eps": [
+    4.873421389520782,
+    -1.383593843597579
+   ],
+   "verdict": "EFFECTIVE_SLAB_ONLY",
+   "codes": [
+    "GAIN"
+   ],
+   "supported": 0.8,
+   "branch": 0,
+   "eps": [
+    4.865162240390629,
+    -1.33873082450628
+   ],
+   "mu": [
+    0.999908409761353,
+    -0.0348033382849103
+   ],
+   "low": 5.05816734406356,
+   "high": 4.837888818969087
+  },
+  {
+   "sample": "PPY38_AJ_2WW",
+   "band": "WR-90",
+   "raw_verdict": "INCONSISTENT_DATA",
+   "raw_codes": [
+    "GAIN",
+    "NOT_RECIPROCAL",
+    "NOT_SYMMETRIC",
+    "REFLECTION_SIGN"
+   ],
+   "sign": -1,
+   "rms": 0.032669647007450564,
+   "rms_other_sign": 0.1906488036999402,
+   "planes_mm": [
+    -0.12909461975379252,
+    0.01584372519352996
+   ],
+   "fit_verdict": "EFFECTIVE_SLAB_ONLY",
+   "fit_eps": [
+    4.430740258917151,
+    -1.2784131424947116
+   ],
+   "verdict": "INCONSISTENT_DATA",
+   "codes": [
+    "GAIN",
+    "NOT_RECIPROCAL",
+    "NOT_SYMMETRIC"
+   ],
+   "supported": 0.688,
+   "branch": 0,
+   "eps": [
+    4.442396901412794,
+    -1.2277720109607004
+   ],
+   "mu": [
+    1.0032800461237457,
+    -0.019162322889042058
+   ],
+   "low": 4.49676973362038,
+   "high": 4.169421956036475
+  },
+  {
+   "sample": "PPY38_AJ_2WW",
+   "band": "WR-62",
+   "raw_verdict": "INCONSISTENT_DATA",
+   "raw_codes": [
+    "BRANCH",
+    "NOT_PASSIVE",
+    "NOT_SYMMETRIC",
+    "PHASE_STEP"
+   ],
+   "sign": -1,
+   "rms": 0.19718244485231473,
+   "rms_other_sign": 0.25595914548214693,
+   "planes_mm": [
+    -0.2332579853571826,
+    -0.04321519746278114
+   ],
+   "fit_verdict": "INCONSISTENT_DATA",
+   "fit_eps": [
+    4.813760764189055,
+    -1.9183855294967254
+   ],
+   "verdict": "AMBIGUOUS_BRANCH",
+   "codes": [
+    "GAIN",
+    "NOT_PASSIVE",
+    "NOT_SYMMETRIC",
+    "PHASE_STEP"
+   ],
+   "supported": 0.0,
+   "branch": 0,
+   "eps": [
+    4.608871897177989,
+    -1.2791748197130124
+   ],
+   "mu": [
+    1.092723324495274,
+    -0.0028071441953044247
+   ],
+   "low": 4.640130984420606,
+   "high": 4.419832090142679
+  },
+  {
+   "sample": "PPY38_AJ_3WW",
+   "band": "WR-284",
+   "raw_verdict": "UNDERDETERMINED",
+   "raw_codes": [
+    "GAIN",
+    "REFLECTION_SIGN"
+   ],
+   "sign": -1,
+   "rms": 0.003154298388310634,
+   "rms_other_sign": 0.23101808309726102,
+   "planes_mm": [
+    0.19501005477714617,
+    -0.29280519347390377
+   ],
+   "fit_verdict": "EFFECTIVE_SLAB_ONLY",
+   "fit_eps": [
+    9.10181975021049,
+    -3.7689707230139975
+   ],
+   "verdict": "LOCAL_MODEL_SUPPORTED",
+   "codes": [
+    "GAIN"
+   ],
+   "supported": 0.936,
+   "branch": 0,
+   "eps": [
+    9.085116771702227,
+    -3.767544063680728
+   ],
+   "mu": [
+    0.9935618135257799,
+    0.01159153450878378
+   ],
+   "low": 9.65363088794362,
+   "high": 8.731863333993926
+  },
+  {
+   "sample": "PPY38_AJ_3WW",
+   "band": "WR-187",
+   "raw_verdict": "INCONSISTENT_DATA",
+   "raw_codes": [
+    "NOT_SYMMETRIC",
+    "REFLECTION_SIGN"
+   ],
+   "sign": -1,
+   "rms": 0.010334837382522732,
+   "rms_other_sign": 0.26140330461399847,
+   "planes_mm": [
+    0.5287932596141002,
+    -0.5750503423086555
+   ],
+   "fit_verdict": "EFFECTIVE_SLAB_ONLY",
+   "fit_eps": [
+    8.520093570642024,
+    -3.64445390875251
+   ],
+   "verdict": "LOCAL_MODEL_SUPPORTED",
+   "codes": [],
+   "supported": 1.0,
+   "branch": 0,
+   "eps": [
+    8.498335820764504,
+    -3.6102384452927025
+   ],
+   "mu": [
+    1.0019678622582686,
+    -0.03521935340907325
+   ],
+   "low": 9.074134629817731,
+   "high": 8.154452405955702
+  },
+  {
+   "sample": "PPY38_AJ_3WW",
+   "band": "WR-137",
+   "raw_verdict": "UNDERDETERMINED",
+   "raw_codes": [
+    "GAIN",
+    "REFLECTION_SIGN"
+   ],
+   "sign": -1,
+   "rms": 0.019616509261760093,
+   "rms_other_sign": 0.19845816781986658,
+   "planes_mm": [
+    -0.05387338743906855,
+    0.04828014211052264
+   ],
+   "fit_verdict": "EFFECTIVE_SLAB_ONLY",
+   "fit_eps": [
+    6.07719300361489,
+    -2.359338564112749
+   ],
+   "verdict": "EFFECTIVE_SLAB_ONLY",
+   "codes": [
+    "GAIN"
+   ],
+   "supported": 0.816,
+   "branch": 0,
+   "eps": [
+    6.062100441109165,
+    -2.267364065334726
+   ],
+   "mu": [
+    0.9906974080261299,
+    -0.0400269652854329
+   ],
+   "low": 6.417669731512248,
+   "high": 5.996509520028063
+  },
+  {
+   "sample": "PPY38_AJ_3WW",
+   "band": "WR-90",
+   "raw_verdict": "INCONSISTENT_DATA",
+   "raw_codes": [
+    "GAIN",
+    "NOT_SYMMETRIC",
+    "REFLECTION_SIGN"
+   ],
+   "sign": -1,
+   "rms": 0.03590630593956341,
+   "rms_other_sign": 0.23393663000478745,
+   "planes_mm": [
+    0.027856347958819694,
+    -0.10563163675868412
+   ],
+   "fit_verdict": "EFFECTIVE_SLAB_ONLY",
+   "fit_eps": [
+    6.633496718913968,
+    -2.823478660172977
+   ],
+   "verdict": "INCONSISTENT_DATA",
+   "codes": [
+    "GAIN",
+    "NOT_SYMMETRIC"
+   ],
+   "supported": 0.856,
+   "branch": 0,
+   "eps": [
+    6.726673177452895,
+    -2.745089743428056
+   ],
+   "mu": [
+    1.0170943597555262,
+    -0.050571831601070656
+   ],
+   "low": 6.897636117258463,
+   "high": 6.163734184446804
+  },
+  {
+   "sample": "PPY38_AJ_3WW",
+   "band": "WR-62",
+   "raw_verdict": "AMBIGUOUS_BRANCH",
+   "raw_codes": [
+    "BRANCH",
+    "NOT_PASSIVE",
+    "NOT_SYMMETRIC",
+    "PHASE_STEP"
+   ],
+   "sign": -1,
+   "rms": 0.17158008643578224,
+   "rms_other_sign": 0.25213843098217986,
+   "planes_mm": [
+    -0.12958613828044946,
+    -0.23625091188674152
+   ],
+   "fit_verdict": "INCONSISTENT_DATA",
+   "fit_eps": [
+    6.446747232344023,
+    -3.39743410699134
+   ],
+   "verdict": "AMBIGUOUS_BRANCH",
+   "codes": [
+    "GAIN",
+    "NOT_PASSIVE",
+    "NOT_SYMMETRIC",
+    "PHASE_STEP"
+   ],
+   "supported": 0.0,
+   "branch": 0,
+   "eps": [
+    6.062058858093916,
+    -2.6034672530894123
+   ],
+   "mu": [
+    1.0729807147863932,
+    0.03802076638289768
+   ],
+   "low": 6.097662335800532,
+   "high": 6.073149229090849
+  },
+  {
+   "sample": "PPY_C",
+   "band": "WR-284",
+   "raw_verdict": "UNDERDETERMINED",
+   "raw_codes": [
+    "REFLECTION_SIGN"
+   ],
+   "sign": -1,
+   "rms": 0.0037100092858280997,
+   "rms_other_sign": 0.0791807059092884,
+   "planes_mm": [
+    0.031287290079093914,
+    -0.08637254143627113
+   ],
+   "fit_verdict": "EFFECTIVE_SLAB_ONLY",
+   "fit_eps": [
+    4.819074020770929,
+    -0.13568473162770447
+   ],
+   "verdict": "LOCAL_MODEL_SUPPORTED",
+   "codes": [
+    "GAIN"
+   ],
+   "supported": 0.928,
+   "branch": 0,
+   "eps": [
+    4.831260611497525,
+    -0.13705159034282088
+   ],
+   "mu": [
+    0.9949964659248142,
+    0.00752742738794307
+   ],
+   "low": 4.865909799454114,
+   "high": 4.859514454195565
+  },
+  {
+   "sample": "PPY_C",
+   "band": "WR-187",
+   "raw_verdict": "UNDERDETERMINED",
+   "raw_codes": [
+    "REFLECTION_SIGN"
+   ],
+   "sign": -1,
+   "rms": 0.00916175536893771,
+   "rms_other_sign": 0.08331862106480542,
+   "planes_mm": [
+    0.3896866649650567,
+    -0.3991494876121026
+   ],
+   "fit_verdict": "EFFECTIVE_SLAB_ONLY",
+   "fit_eps": [
+    4.623142440705682,
+    -0.19742824497611938
+   ],
+   "verdict": "LOCAL_MODEL_SUPPORTED",
+   "codes": [],
+   "supported": 1.0,
+   "branch": 0,
+   "eps": [
+    4.612563538280738,
+    -0.17194065526675054
+   ],
+   "mu": [
+    1.0060774850800793,
+    -0.036821772815796225
+   ],
+   "low": 4.6663443207413415,
+   "high": 4.610819505255224
+  },
+  {
+   "sample": "PPY_C",
+   "band": "WR-137",
+   "raw_verdict": "UNDERDETERMINED",
+   "raw_codes": [
+    "GAIN",
+    "NOT_PASSIVE",
+    "REFLECTION_SIGN"
+   ],
+   "sign": -1,
+   "rms": 0.02370919251158435,
+   "rms_other_sign": 0.09056097592812119,
+   "planes_mm": [
+    0.05461190341332281,
+    -0.05142838255967608
+   ],
+   "fit_verdict": "EFFECTIVE_SLAB_ONLY",
+   "fit_eps": [
+    4.738309855141784,
+    -0.29438363019494485
+   ],
+   "verdict": "EFFECTIVE_SLAB_ONLY",
+   "codes": [
+    "GAIN",
+    "NOT_PASSIVE"
+   ],
+   "supported": 0.816,
+   "branch": 0,
+   "eps": [
+    4.736005204880408,
+    -0.27284714479941086
+   ],
+   "mu": [
+    1.0137406143287988,
+    -0.041516550213852324
+   ],
+   "low": 4.837167882848636,
+   "high": 4.734166014780268
+  },
+  {
+   "sample": "PPY_C",
+   "band": "WR-90",
+   "raw_verdict": "INCONSISTENT_DATA",
+   "raw_codes": [
+    "GAIN",
+    "NOT_RECIPROCAL",
+    "NOT_SYMMETRIC",
+    "REFLECTION_SIGN"
+   ],
+   "sign": -1,
+   "rms": 0.03710125500398478,
+   "rms_other_sign": 0.1507719309464814,
+   "planes_mm": [
+    0.012299102165736197,
+    -0.08591943671898708
+   ],
+   "fit_verdict": "EFFECTIVE_SLAB_ONLY",
+   "fit_eps": [
+    4.713201329369877,
+    -0.3193194644036147
+   ],
+   "verdict": "INCONSISTENT_DATA",
+   "codes": [
+    "GAIN",
+    "NOT_RECIPROCAL",
+    "NOT_SYMMETRIC"
+   ],
+   "supported": 0.784,
+   "branch": 0,
+   "eps": [
+    4.701361277155918,
+    -0.2499217187995018
+   ],
+   "mu": [
+    1.0085305173942958,
+    -0.042154538109446096
+   ],
+   "low": 4.7094804319716355,
+   "high": 4.582669296858596
+  },
+  {
+   "sample": "PPY_C",
+   "band": "WR-62",
+   "raw_verdict": "AMBIGUOUS_BRANCH",
+   "raw_codes": [
+    "BRANCH",
+    "NOT_PASSIVE",
+    "PHASE_STEP"
+   ],
+   "sign": -1,
+   "rms": 0.19229976266907758,
+   "rms_other_sign": 0.22674161630841225,
+   "planes_mm": [
+    -0.17735475707676193,
+    -0.053882168668103296
+   ],
+   "fit_verdict": "INCONSISTENT_DATA",
+   "fit_eps": [
+    4.935991061882078,
+    -0.7296805505320725
+   ],
+   "verdict": "AMBIGUOUS_BRANCH",
+   "codes": [
+    "GAIN",
+    "NOT_PASSIVE",
+    "NOT_SYMMETRIC",
+    "PHASE_STEP"
+   ],
+   "supported": 0.0,
+   "branch": 0,
+   "eps": [
+    4.7369565915796805,
+    -0.31928902290206723
+   ],
+   "mu": [
+    1.069777756585269,
+    -0.007486094300466273
+   ],
+   "low": 4.652765130541631,
+   "high": 4.732552164868251
+  }
+ ],
+ "expectations": [
+  [
+   "sign found reversed",
+   16,
+   16
+  ],
+  [
+   "mu' within 0.05 of 1",
+   16,
+   16
+  ],
+  [
+   "eps' agrees within 5 % between bands",
+   6,
+   12
+  ],
+  [
+   "empty holder within 0.02 of 1",
+   3,
+   3
+  ],
+  [
+   "WR-62 called inconsistent",
+   4,
+   4
+  ]
+ ]
+}
