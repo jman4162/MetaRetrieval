@@ -86,6 +86,9 @@ plasma. A constant 0.5 is impossible.
 The check covers μ too, unless `period=` is given: currents in metal inclusions can hold the effective
 permeability of a structure below one.
 
+Data recorded with exp(−iωt) are caught the same way: read as exp(+jωt), they give −ε* and −μ*, both
+negative and constant. The message then points to `conjugate()`.
+
 Two errors stay hidden. A thickness entered too small raises both values, and nothing forbids that. A
 magnetic sample with μ′ = 2 may be entered twice too thick before μ′ reaches one. For a sample known
 not to be magnetic, look at μ′: it should be one.

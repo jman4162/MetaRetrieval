@@ -264,6 +264,14 @@ def test_a_thickness_entered_too_large_is_noticed(fixture, factor):
     assert ("at most about 2 mm" in found.message) == (fixture == TEM())
 
 
+def test_the_other_time_convention_is_named():
+    s = slab(4 - 0.1j, 1, 2e-3)
+    result = retrieve(s.conjugate(), 2e-3)
+    found = next(f for f in result.findings if f.code == "NOT_CAUSAL")
+    assert "conjugate()" in found.message
+    assert codes(retrieve(s.conjugate().conjugate(), 2e-3)) == set()
+
+
 @pytest.mark.parametrize(
     "eps",
     [

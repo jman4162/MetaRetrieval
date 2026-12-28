@@ -218,9 +218,15 @@ def _causality(result: RetrievalResult, period: float | None) -> list[Finding]:
         return []
     message = (
         f"The {' and the '.join(low)} would be below one without rising with frequency, which no "
-        "passive material allows. Check the thickness first: S fixes only its product with each "
-        "of the two values."
+        "passive material allows. "
     )
+    if all(np.nanmedian(x.real) < 0 for x in (result.epsilon, result.mu)):
+        message += (
+            "Both are negative, which is what data recorded with exp(-iwt) give. If these are, "
+            "use conjugate()."
+        )
+        return [Finding("NOT_CAUSAL", message, Verdict.EFFECTIVE_SLAB_ONLY)]
+    message += "Check the thickness first: S fixes only its product with each of the two values."
     most = result.thickness * (1 + min(low.values()))
     if most > 0 and not np.any(result.sparams.fixture.transverse_wavenumber(f)):
         message += f" With these data it is at most about {1e3 * most:.3g} mm."
