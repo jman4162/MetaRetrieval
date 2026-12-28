@@ -6,6 +6,7 @@ import pytest
 from metaretrieval import (
     TEM,
     AmbiguousBranchError,
+    Debye,
     Dispersion,
     Drude,
     FreeSpace,
@@ -244,12 +245,57 @@ def test_bad_measurements_are_flagged():
 
 def test_retrieved_gain_means_slab_only():
     """Reference planes left 0.6 mm outside a resonant sample give gain no material has."""
-    mu = Dispersion(1, (SplitRing(0.2, 10e9, 3e8),))
+    mu = Dispersion(1, (Lorentz(0.2, 10e9, 3e8),))
     s = slab(3 - 0.02j, mu, 3e-3)
     assert codes(retrieve(s, 3e-3)) == set()
     result = retrieve(s.shift_planes(-0.6e-3, -0.6e-3), 3e-3)
     assert codes(result) == {"GAIN"}
     assert Verdict.EFFECTIVE_SLAB_ONLY in set(result.verdicts)
+
+
+@pytest.mark.parametrize("fixture", [TEM(), RectangularWaveguide.standard("WR-90")], ids=str)
+@pytest.mark.parametrize("factor", [1.5, 2, 1000])
+def test_a_thickness_entered_too_large_is_noticed(fixture, factor):
+    s = slab(4 - 0.1j, 1, 2e-3, fixture)
+    assert codes(retrieve(s, 2e-3)) == set()
+    result = retrieve(s, factor * 2e-3, branch=0)
+    assert result.verdict is Verdict.EFFECTIVE_SLAB_ONLY
+    found = next(f for f in result.findings if f.code == "NOT_CAUSAL")
+    assert ("at most about 2 mm" in found.message) == (fixture == TEM())
+
+
+@pytest.mark.parametrize(
+    "eps",
+    [
+        Dispersion(1.0, (Drude(20e9, 1e8),)),
+        Dispersion(1.5, (Drude(12e9, 3e9),)),
+        Dispersion(1.0, (Lorentz(0.8, 7e9, 2e8),)),
+        Dispersion(1.0, (Lorentz(0.8, 10e9, 5e8),)),
+        Dispersion(1.0, (Debye(3.0, 1.2e-11),)),
+        Dispersion(1.0),
+    ],
+)
+def test_passive_values_below_one_that_rise_are_accepted(eps):
+    result = retrieve(slab(eps, 1, 2e-3), 2e-3, branch=0, noise=1e-3)
+    assert "NOT_CAUSAL" not in codes(result)
+
+
+def test_a_permeability_below_one_is_accepted_for_a_structure_only():
+    s = slab(6 - 0.01j, 0.6, 2e-3)
+    assert "NOT_CAUSAL" in codes(retrieve(s, 2e-3))
+    assert "NOT_CAUSAL" not in codes(retrieve(s, 2e-3, period=1e-3))
+
+
+def test_the_second_thickness_may_have_its_own_frequencies():
+    first = slab(9 - 0.1j, 1.3, 8e-3)
+    f = np.linspace(8.5e9, 11e9, 57)
+    other = slab(9 - 0.1j, 1.3, 5e-3, f=f)
+    result = retrieve(first, 8e-3, second=(other, 5e-3))
+    np.testing.assert_allclose(result.epsilon, 9 - 0.1j, rtol=1e-6)
+    assert "THICKNESS_DEPENDENT" not in codes(result)
+    elsewhere = slab(9 - 0.1j, 1.3, 5e-3, f=f / 4)
+    with pytest.raises(ValueError, match="shares no frequency"):
+        retrieve(first, 8e-3, second=(elsewhere, 5e-3))
 
 
 def test_cell_size_and_second_thickness_decide_locality():

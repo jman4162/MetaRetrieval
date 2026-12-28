@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from metaretrieval.branches import floor_above_vacuum
 from metaretrieval.conventions import C0, ComplexArray
 from metaretrieval.result import Candidate, Finding, RetrievalResult, Verdict, mask
 from metaretrieval.uncertainty import NOMINAL_NOISE, Errors
@@ -18,6 +19,7 @@ MIN_TRANSMISSION = 1e-4  # -80 dB, below which the phase through the slab is noi
 MAX_GROWTH = 50.0  # error of eps or mu, relative to its size, per unit error of S
 MAX_ELECTRIC_CELL = 0.25  # cell size over the wavelength inside
 AGREEMENT = 0.05  # relative difference allowed between two thicknesses
+MAX_BELOW = 0.1  # how far below one a value may lie without rising with frequency
 MISFIT = 0.05  # rms of S that a nonmagnetic slab may leave unexplained
 
 
@@ -37,10 +39,17 @@ def _gap(f: np.ndarray, a: Candidate, f_other: np.ndarray, b: Candidate) -> np.n
     return np.asarray(np.maximum(*parts))
 
 
-def match(candidates: Sequence[Candidate], second: RetrievalResult) -> list[int]:
+def match(
+    frequency: np.ndarray, candidates: Sequence[Candidate], second: RetrievalResult
+) -> list[int]:
     """Positions of the candidates that agree with some branch of a second thickness."""
-    f = second.frequency
-    size = [min(_median(_gap(f, c, f, other)) for other in second.candidates) for c in candidates]
+    f, g = frequency, second.frequency
+    if not np.any((f >= g[0]) & (f <= g[-1])):
+        raise ValueError(
+            f"the second thickness covers {g[0] / 1e9:.4g} to {g[-1] / 1e9:.4g} GHz and shares no "
+            f"frequency with the first, {f[0] / 1e9:.4g} to {f[-1] / 1e9:.4g} GHz"
+        )
+    size = [min(_median(_gap(f, c, g, other)) for other in second.candidates) for c in candidates]
     close = min(AGREEMENT, 3 * max(min(size), 1e-3))
     return [i for i, gap in enumerate(size) if gap < close]
 
@@ -63,6 +72,7 @@ def examine(
     if result.chosen is not None:
         findings += _conditioning(result, errors)
         findings += _material(result, errors)
+        findings += _causality(result, period)
         findings += _locality(result, period, second)
     return findings
 
@@ -190,6 +200,33 @@ def _material(result: RetrievalResult, errors: Errors) -> list[Finding]:
             )
         )
     return out
+
+
+def _causality(result: RetrievalResult, period: float | None) -> list[Finding]:
+    """Look for values below one that do not rise with frequency as they must."""
+    f = result.frequency
+    values = [("permittivity", result.epsilon, result.epsilon_std.real)]
+    if result.method == "general" and period is None:
+        # Currents in metal inclusions may hold the permeability of a structure below one.
+        values.append(("permeability", result.mu, result.mu_std.real))
+    low = {}
+    for name, value, std in values:
+        floor, error = floor_above_vacuum(f, value, std)
+        if floor < -max(MAX_BELOW, 3 * error):
+            low[name] = floor
+    if not low:
+        return []
+    message = (
+        f"The {' and the '.join(low)} would be below one without rising with frequency, which no "
+        "passive material allows. Check the thickness first: S fixes only its product with each "
+        "of the two values."
+    )
+    most = result.thickness * (1 + min(low.values()))
+    if most > 0 and not np.any(result.sparams.fixture.transverse_wavenumber(f)):
+        message += f" With these data it is at most about {1e3 * most:.3g} mm."
+    if "permeability" in low:
+        message += " If the sample contains metal, pass its cell size as period."
+    return [Finding("NOT_CAUSAL", message, Verdict.EFFECTIVE_SLAB_ONLY)]
 
 
 def _locality(

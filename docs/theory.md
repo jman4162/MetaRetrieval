@@ -71,6 +71,25 @@ A structured sample, one with `period=`, needs a second thickness before it can 
 `LOCAL_MODEL_SUPPORTED`: a single layer of cells has effective parameters that depend on its
 surfaces.
 
+### A wrong thickness
+
+At normal incidence S fixes only the products ε d and μ d. A thickness entered twice too large halves
+both values and fits the data exactly. The finding `NOT_CAUSAL` catches this if a value ends up below
+one. Loss at a frequency g, outside the band, adds
+
+    c g / (g² − f²),  c ≥ 0
+
+to ε′, and f² times this rises with f on both sides of g. So once the loss inside the band is taken
+out, f² (ε′ − 1) of a passive material cannot fall. ε′ may lie below one while it rises, as for a
+plasma. A constant 0.5 is impossible.
+
+The check covers μ too, unless `period=` is given: currents in metal inclusions can hold the effective
+permeability of a structure below one.
+
+Two errors stay hidden. A thickness entered too small raises both values, and nothing forbids that. A
+magnetic sample with μ′ = 2 may be entered twice too thick before μ′ reaches one. For a sample known
+not to be magnetic, look at μ′: it should be one.
+
 ## Fit
 
 `fit` looks for one material over the whole band: a constant, or a constant with Debye, Drude,

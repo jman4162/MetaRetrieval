@@ -106,7 +106,7 @@ def _decide(
                 return i, f"Branch {branch} chosen by the caller."
         raise ValueError(f"no branch {branch}; candidates are {[c.branch for c in candidates]}")
     if second is not None:
-        left = diagnostics.match(candidates, second)
+        left = diagnostics.match(f, candidates, second)
         if not left:
             return None, "No branch fits both thicknesses."
         if len(left) == 1:

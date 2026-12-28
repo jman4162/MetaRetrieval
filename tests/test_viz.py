@@ -19,8 +19,8 @@ from metaretrieval import (
     Debye,
     Dispersion,
     Layer,
+    Lorentz,
     SParameters,
-    SplitRing,
     Stack,
     Verdict,
     fit,
@@ -33,7 +33,7 @@ from metaretrieval.viz import panels
 from metaretrieval.viz.style import SIZES
 
 F = np.linspace(2e9, 18e9, 161)
-RING = Dispersion(1, (SplitRing(0.12, 9e9, 5e8),))
+RING = Dispersion(1, (Lorentz(0.12, 9e9, 5e8),))
 
 
 def noisy(s, noise=3e-3, source="simulated"):

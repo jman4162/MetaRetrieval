@@ -150,6 +150,36 @@ def _tails(frequency: FloatArray) -> list[FloatArray]:
     return out
 
 
+def floor_above_vacuum(
+    frequency: FloatArray, value: ComplexArray, std: FloatArray
+) -> tuple[float, float]:
+    """Mean slope of f^2 (value - 1) over f^2, less the loss in the band, and its standard error.
+
+    Loss at a frequency g outside the band adds c g / (g^2 - f^2) to the real part, and f^2 times
+    that rises with f on either side of g. So the slope of a passive material is not negative: its
+    real part may be below one only while it rises. For a constant the slope is the constant less
+    one.
+    """
+    good = np.isfinite(value) & np.isfinite(std)
+    f, value, std = frequency[good], value[good], std[good]
+    if f.size < 6:
+        return float("nan"), float("inf")
+    square = (f / f[f.size // 2]) ** 2
+    rest = square * (value.real - 1 - _transform(f, -value.imag, f))
+    # The end points are left out: the integral over the band alone diverges there.
+    x, y = square[1:-1], rest[1:-1]
+    weight = 1 / (x * np.hypot(std[1:-1], 1e-4 * (1 + np.abs(value[1:-1])))) ** 2
+    weight /= weight.sum()
+    centred = x - weight @ x
+    spread = float(weight @ centred**2)
+    slope = float(weight @ (centred * y)) / spread
+    off = y - weight @ y - slope * centred
+    variance = float(weight**2 @ (centred * off) ** 2) / spread**2
+    # A smooth misfit does not average out over many points.
+    alike = float(np.clip(off[1:] @ off[:-1] / max(off @ off, 1e-300), 0, 1 - 4 / x.size))
+    return slope, float(np.sqrt(variance * (1 + alike) / (1 - alike)))
+
+
 def turns_off(
     frequency: FloatArray,
     values: Sequence[ComplexArray],
