@@ -102,6 +102,13 @@ def _parser() -> argparse.ArgumentParser:
     one.add_argument("--nonmagnetic", action="store_true", help="assume a permeability of one")
     one.add_argument("--branch", type=int, help="extra turns of phase, to override the choice")
     one.add_argument("--period", type=length, help="cell size of a structured sample")
+    one.add_argument(
+        "--second",
+        nargs=2,
+        metavar=("S2P", "THICKNESS"),
+        help="the same material in another thickness; --band, --every, --conjugate and "
+        "--negate-reflection apply to both files, --shift to the first",
+    )
     one.add_argument("--max-index", type=float, default=None, help="largest index to consider")
     one.add_argument("--noise", type=float, default=0.0, help="std of each part of S")
     one.add_argument("--plane-std", type=length, default=0.0, metavar="LENGTH")
@@ -166,15 +173,19 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
 
 
-def _load(args: argparse.Namespace) -> mr.SParameters:
-    s = mr.read_touchstone(args.file, args.fixture)
+def _read(path: str | Path, args: argparse.Namespace) -> mr.SParameters:
+    """Read one file, with the options that hold for every file of the setup."""
+    s = mr.read_touchstone(path, args.fixture)
     if args.band or args.every != 1:
         low, high = args.band or (None, None)
         s = s.select(low, high, every=args.every)
     if args.conjugate:
         s = s.conjugate()
-    if args.negate_reflection:
-        s = s.negate_reflection()
+    return s.negate_reflection() if args.negate_reflection else s
+
+
+def _load(args: argparse.Namespace) -> mr.SParameters:
+    s = _read(args.file, args)
     return s.shift_planes(*args.shift) if args.shift else s
 
 
@@ -187,6 +198,12 @@ def _retrieve(args: argparse.Namespace) -> int:
         "thickness_std": args.thickness_std,
         "plane_std": args.plane_std,
     }
+    if args.second:
+        try:
+            other = length(args.second[1])
+        except argparse.ArgumentTypeError as error:
+            raise ValueError(f"--second: {error}") from None
+        options["second"] = _read(args.second[0], args), other
     if args.max_index is not None:
         options["max_index"] = args.max_index
     if args.nonmagnetic:

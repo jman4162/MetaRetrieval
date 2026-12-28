@@ -47,8 +47,8 @@ other branch misses the dispersion test by half a turn, and the band spans a rat
 In every other case the verdict is `AMBIGUOUS_BRANCH`, and `result.epsilon` raises an error that says
 so. `result.select(m)` overrides the choice and is recorded in the saved file.
 
-Four things help: a wider band, a thinner sample, a second thickness (`second=`), and a bound on the
-index (`max_index`, 10 unless you set it).
+Four things help: a wider band, a thinner sample, a second thickness (`second=`, `--second`), and a
+bound on the index (`max_index`, 10 unless you set it).
 
 A second thickness settles little if the two are in a ratio of small whole numbers. If it is q/p times
 the first, every p-th branch of the first fits it too: all of them for a sample twice as thick, every

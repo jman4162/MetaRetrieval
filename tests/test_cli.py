@@ -147,6 +147,24 @@ def test_band_and_thinning(capsys, slab):
     assert (f[0], f[-1], len(f)) == (9e9, 11e9, 21)
 
 
+def test_a_second_thickness_settles_the_branch(capsys, tmp_path):
+    f = np.linspace(9.6e9, 10.4e9, 41)
+    paths = []
+    for d in (20e-3, 27e-3):
+        s = Stack([Layer(d, 4 - 0.1j, 1.3)]).scattering(f, TEM()).negate_reflection()
+        paths.append(write_touchstone(tmp_path / f"{d}.s2p", replace(s, corrections=())))
+    base = ["retrieve", paths[0], "-d", "20mm", "-x", "tem", "--negate-reflection", "--json"]
+    status, out, _ = run(capsys, *base)
+    assert (status, json.loads(out)["verdict"]) == (1, "AMBIGUOUS_BRANCH")
+    status, out, _ = run(capsys, *base, "--second", paths[1], "27mm")
+    data = json.loads(out)
+    assert (status, data["chosen_branch"]) == (0, 1)
+    assert data["second"]["thickness_m"] == pytest.approx(27e-3)
+    status, _, err = run(capsys, *base, "--second", paths[1], "27")
+    assert status == 2
+    assert "--second" in err
+
+
 def test_wrong_input_is_status_two(capsys, slab, tmp_path):
     assert run(capsys, "retrieve", tmp_path / "none.s2p", "-d", "2mm", "-x", "tem")[0] == 2
     status, out, err = run(capsys, "retrieve", slab, "-d", "2mm", "-x", "tem", "--branch", "99")
