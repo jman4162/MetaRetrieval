@@ -157,8 +157,13 @@ def _problems(result: RetrievalResult, inside: Any, good: Any) -> dict[str, str]
     if middle < 1:
         out["eps"] = f"the permittivity is {middle:.4g}, below that of vacuum."
         return out
-    if often(np.abs(mu - 1) > FLATNESS + 3 * mu_std):
-        out["mu"] = f"the permeability is {np.median(mu.real):.4g}, and the target assumes 1."
+    lossy = np.abs(mu.imag) > LOSS_FLATNESS + 3 * mu_std
+    if often((np.abs(mu.real - 1) > FLATNESS + 3 * mu_std) | lossy):
+        out["mu"] = (
+            f"the permeability is {np.median(mu.real):.4g} with loss {-np.median(mu.imag):.3g}, "
+            "and the target assumes 1. If the sample is not magnetic, export the result of "
+            "retrieve_nonmagnetic()."
+        )
     drift = np.abs(eps.real - middle) > middle * FLATNESS + 3 * eps_std
     tangent = -eps.imag / eps.real
     slack = LOSS_FLATNESS + 3 * eps_std / middle
