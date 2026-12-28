@@ -2,6 +2,7 @@
 
 from importlib.metadata import version
 
+from metaretrieval.fitting import FitResult, fit
 from metaretrieval.fixtures import TEM, Fixture, FreeSpace, RectangularWaveguide
 from metaretrieval.forward import Layer, Stack
 from metaretrieval.materials import (
@@ -35,6 +36,7 @@ __all__ = [
     "DispersionFit",
     "Drude",
     "Finding",
+    "FitResult",
     "Fixture",
     "FreeSpace",
     "Layer",
@@ -45,6 +47,7 @@ __all__ = [
     "SplitRing",
     "Stack",
     "Verdict",
+    "fit",
     "fit_dispersion",
     "load_result",
     "read_touchstone",

@@ -44,7 +44,9 @@ def propagate(
 
     def material(r: ComplexArray, t: ComplexArray, d: float, m: int) -> ComplexArray:
         z, decay = invert(r, t)
-        gamma = (decay + 2j * np.pi * (turns + m)) / d
+        gamma: ComplexArray = np.asarray(
+            (decay + 2j * np.pi * (turns + m)) / d, dtype=np.complex128
+        )
         return np.stack([*fixture.material(f, gamma, z), gamma / wavenumber(f)])
 
     def spread(m: int) -> ComplexArray:

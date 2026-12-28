@@ -173,50 +173,75 @@ def fit_dispersion(
         sigma = np.broadcast_to(np.asarray(std, dtype=np.complex128), f.shape)
         weight_re = 1 / np.maximum(sigma.real, 1e-12)
         weight_im = 1 / np.maximum(sigma.imag, 1e-12)
+    names = tuple(poles)
     mid = float(np.sqrt(f[0] * f[-1]))
-    span = max(float(np.ptp(v.real)), float(np.ptp(v.imag)), 1e-3)
-
-    def build(x: FloatArray) -> Dispersion:
-        terms: list[Pole] = []
-        at = 1
-        for name in poles:
-            if name == "debye":
-                terms.append(Debye(np.exp(x[at]), np.exp(x[at + 1]) / (2 * np.pi * mid)))
-                at += 2
-            elif name == "drude":
-                terms.append(Drude(np.exp(x[at]) * mid, np.exp(x[at + 1]) * mid))
-                at += 2
-            else:
-                kind = Lorentz if name == "lorentz" else SplitRing
-                strength, f0, gamma = np.exp(x[at : at + 3])
-                terms.append(kind(strength, f0 * mid, gamma * mid))
-                at += 3
-        return Dispersion(float(x[0]), tuple(terms))
 
     def cost(x: FloatArray) -> FloatArray:
-        gap = build(x)(f) - v
+        gap = unpack(x, names, mid)(f) - v
         return np.concatenate([gap.real * weight_re, gap.imag * weight_im])
 
-    peak = float(f[np.argmin(v.imag)]) / mid
     best = None
-    for shift in (1.0, 0.6, 1.7) if poles else (1.0,):
-        for width in (0.03, 0.3) if poles else (0.1,):
-            start = [float(np.median(v.real))]
-            for i, name in enumerate(poles):
-                if name in ("debye", "drude"):
-                    start += [np.log(span) if name == "debye" else 0.0, np.log(width)]
-                else:
-                    centre = peak * shift * 1.3**i
-                    start += [np.log(span * width), np.log(centre), np.log(width)]
-            lower = [-np.inf] + [-30.0] * (len(start) - 1)
-            upper = [np.inf] + [30.0] * (len(start) - 1)
-            found = least_squares(cost, start, bounds=(lower, upper), x_scale="jac")
-            if best is None or found.cost < best.cost:
-                best = found
+    for start in _starts(f, v, names, mid):
+        lower = [-np.inf] + [-30.0] * (len(start) - 1)
+        upper = [np.inf] + [30.0] * (len(start) - 1)
+        found = least_squares(cost, start, bounds=(lower, upper), x_scale="jac")
+        if best is None or found.cost < best.cost:
+            best = found
     assert best is not None
-    return DispersionFit(build(best.x), f, v)
+    return DispersionFit(unpack(best.x, names, mid), f, v)
 
 
-def pole_values(pole: Pole) -> tuple[float, ...]:
-    """Numbers that define a pole, in the order of its fields."""
-    return tuple(float(x) for x in astuple(pole))
+def unpack(x: FloatArray, poles: Sequence[str], mid: float) -> Dispersion:
+    """Model from its fit parameters: the background, then logarithms scaled by ``mid``."""
+    terms: list[Pole] = []
+    at = 1
+    for name in poles:
+        if name == "debye":
+            terms.append(Debye(np.exp(x[at]), np.exp(x[at + 1]) / (2 * np.pi * mid)))
+            at += 2
+        elif name == "drude":
+            terms.append(Drude(np.exp(x[at]) * mid, np.exp(x[at + 1]) * mid))
+            at += 2
+        else:
+            kind = Lorentz if name == "lorentz" else SplitRing
+            strength, f0, gamma = np.exp(x[at : at + 3])
+            terms.append(kind(strength, f0 * mid, gamma * mid))
+            at += 3
+    return Dispersion(float(x[0]), tuple(terms))
+
+
+def pack(model: Dispersion, mid: float) -> list[float]:
+    """Inverse of ``unpack``."""
+    out = [float(complex(model.background).real)]
+    for pole in model.poles:
+        if isinstance(pole, Debye):
+            values = [pole.strength, pole.tau * 2 * np.pi * mid]
+        elif isinstance(pole, Drude):
+            values = [pole.plasma / mid, pole.gamma / mid]
+        else:
+            strength, f0, gamma = astuple(pole)
+            values = [strength, f0 / mid, gamma / mid]
+        out += [float(np.log(max(x, 1e-12))) for x in values]
+    return out
+
+
+def _starts(f: FloatArray, v: ComplexArray, poles: Sequence[str], mid: float) -> list[list[float]]:
+    """Starting points around the frequency of largest loss."""
+    centre = float(np.median(v.real))
+    if not poles:
+        return [[centre]]
+    peak = float(f[np.argmin(v.imag)]) / mid
+    span = max(float(np.ptp(v.real)), float(np.ptp(v.imag)), 1e-3)
+    out = []
+    for shift in (1.0, 0.6, 1.7):
+        for width in (0.03, 0.3):
+            start = [centre]
+            for i, name in enumerate(poles):
+                if name == "debye":
+                    start += [np.log(span), np.log(width)]
+                elif name == "drude":
+                    start += [0.0, np.log(width)]
+                else:
+                    start += [np.log(span * width), np.log(peak * shift * 1.3**i), np.log(width)]
+            out.append(start)
+    return out
