@@ -105,5 +105,9 @@ minversion = "8.0"
 testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers", "--strict-config"]
 xfail_strict = true
-filterwarnings = ["error"]
+filterwarnings = [
+  "error",
+  # Matplotlib 3.9 with a newer pyparsing
+  "ignore:'.*' deprecated - use '.*':DeprecationWarning",
+]
 markers = ["consumers: needs the packages that read the exports"]

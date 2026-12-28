@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "MetaRetrieval: effective permittivity and permeability from S-parameters"
+abstract: "Retrieves the effective permittivity and permeability of a slab from its S-parameters, with every phase branch, an uncertainty and a verdict."
+type: software
+authors:
+  - family-names: Hodge
+    given-names: John
+version: 0.1.0
+license: Apache-2.0
+repository-code: "https://github.com/jman4162/MetaRetrieval"
