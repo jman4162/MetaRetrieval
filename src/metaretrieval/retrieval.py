@@ -189,7 +189,8 @@ def retrieve(
         )
     other = None if second is None else retrieve(second[0], second[1], branch=0)
     chosen, reason = _decide(f, candidates, branch, other, max_index)
-    options = _options(errors, period, second, max_index)
+    options = _options(errors, period, max_index)
+    options["reflection_sign_verified"] = reflection_sign_verified
     result = RetrievalResult(
         sparams,
         thickness,
@@ -200,6 +201,7 @@ def retrieve(
         (),
         options,
         tuple(stds),
+        second,
     )
     findings = diagnostics.examine(result, period, other, errors)
     if not reflection_sign_verified:
@@ -274,8 +276,9 @@ def retrieve_nonmagnetic(
         chosen,
         reason,
         (),
-        _options(errors, period, second, max_index),
+        _options(errors, period, max_index),
         tuple(stds),
+        second,
     )
     return _with(result, diagnostics.examine(result, period, other, errors))
 
@@ -396,7 +399,6 @@ def _sign_check(result: RetrievalResult) -> list[Finding]:
 def _options(
     errors: Errors,
     period: float | None,
-    second: tuple[SParameters, float] | None,
     max_index: float,
 ) -> dict[str, Any]:
     return {
@@ -404,7 +406,6 @@ def _options(
         "thickness_std": errors.thickness,
         "plane_std": errors.planes,
         "period": period,
-        "second_thickness": None if second is None else second[1],
         "max_index": max_index,
     }
 

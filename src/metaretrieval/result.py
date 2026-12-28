@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import json
 from collections.abc import Sequence
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, cast
 
 import numpy as np
 
@@ -109,6 +109,7 @@ class RetrievalResult:
     findings: tuple[Finding, ...]
     options: dict[str, Any]
     stds: tuple[tuple[ComplexArray, ComplexArray], ...]
+    second: tuple[SParameters, float] | None = None
 
     @property
     def frequency(self) -> FloatArray:
@@ -197,14 +198,19 @@ class RetrievalResult:
         return np.array([v in accepted for v in self.verdicts], dtype=np.bool_)
 
     def select(self, branch: int) -> RetrievalResult:
-        """Choose a branch by hand. The choice is recorded in ``branch_reason``."""
-        for i, candidate in enumerate(self.candidates):
-            if candidate.branch == branch:
-                kept = tuple(f for f in self.findings if f.code != "BRANCH")
-                reason = f"Branch {branch} chosen by the caller."
-                return replace(self, chosen=i, branch_reason=reason, findings=kept)
-        known = ", ".join(str(c.branch) for c in self.candidates)
-        raise ValueError(f"no branch {branch}; candidates are {known}")
+        """Choose a branch by hand and run every check on it, as ``retrieve(branch=...)`` does.
+
+        The choice is recorded in ``branch_reason``.
+        """
+        from metaretrieval import retrieval
+
+        method: Any = retrieval.retrieve
+        if self.method == "nonmagnetic":
+            method = retrieval.retrieve_nonmagnetic
+        return cast(
+            RetrievalResult,
+            method(self.sparams, self.thickness, second=self.second, branch=branch, **self.options),
+        )
 
     def refit(self) -> SParameters:
         """S-parameters of a slab made of the retrieved material."""
@@ -231,11 +237,9 @@ class RetrievalResult:
             "schema": SCHEMA,
             "convention": "exp(+jwt)",
             "method": self.method,
-            "thickness_m": self.thickness,
-            "fixture": self.sparams.fixture.to_dict(),
-            "source": self.sparams.source,
-            "corrections": list(self.sparams.corrections),
+            **_sample(self.sparams, self.thickness),
             "options": self.options,
+            "second": None if self.second is None else _sample(*self.second),
             "verdict": str(self.verdict),
             "verdict_meaning": self.verdict.meaning,
             "verdicts": [str(v) for v in self.verdicts],
@@ -250,8 +254,6 @@ class RetrievalResult:
             ],
             "chosen_branch": None if self.chosen is None else self.best.branch,
             "branch_reason": self.branch_reason,
-            "frequency_hz": self.frequency.tolist(),
-            "s": _pack(self.sparams.s),
             "candidates": [
                 {
                     "branch": c.branch,
@@ -285,14 +287,7 @@ def load_result(path: str | Path) -> RetrievalResult:
     data = json.loads(Path(path).read_text())
     if data.get("schema") != SCHEMA:
         raise ValueError(f"expected schema {SCHEMA}, got {data.get('schema')!r}")
-    f = np.array(data["frequency_hz"])
-    sparams = SParameters(
-        f,
-        _unpack(data["s"]),
-        fixture_from_dict(data["fixture"]),
-        data["source"],
-        tuple(data["corrections"]),
-    )
+    sparams, thickness = _from_sample(data)
     candidates = tuple(
         Candidate(
             c["branch"],
@@ -314,7 +309,7 @@ def load_result(path: str | Path) -> RetrievalResult:
     for item in data["findings"]:
         where = None
         if item["points"] is not None:
-            mask = np.zeros(f.size, dtype=bool)
+            mask = np.zeros(sparams.frequency.size, dtype=bool)
             mask[item["points"]] = True
             where = tuple(mask.tolist())
         findings.append(Finding(item["code"], item["message"], Verdict(item["verdict"]), where))
@@ -322,7 +317,7 @@ def load_result(path: str | Path) -> RetrievalResult:
     chosen = data["chosen_branch"]
     return RetrievalResult(
         sparams,
-        data["thickness_m"],
+        thickness,
         data["method"],
         candidates,
         None if chosen is None else branches.index(chosen),
@@ -330,7 +325,31 @@ def load_result(path: str | Path) -> RetrievalResult:
         tuple(findings),
         data["options"],
         tuple((_unpack(c["epsilon_std"]), _unpack(c["mu_std"])) for c in data["candidates"]),
+        None if data["second"] is None else _from_sample(data["second"]),
     )
+
+
+def _sample(sparams: SParameters, thickness: float) -> dict[str, Any]:
+    """Return one measured sample as plain numbers and strings."""
+    return {
+        "thickness_m": thickness,
+        "fixture": sparams.fixture.to_dict(),
+        "source": sparams.source,
+        "corrections": list(sparams.corrections),
+        "frequency_hz": sparams.frequency.tolist(),
+        "s": _pack(sparams.s),
+    }
+
+
+def _from_sample(data: dict[str, Any]) -> tuple[SParameters, float]:
+    sparams = SParameters(
+        np.array(data["frequency_hz"]),
+        _unpack(data["s"]),
+        fixture_from_dict(data["fixture"]),
+        data["source"],
+        tuple(data["corrections"]),
+    )
+    return sparams, float(data["thickness_m"])
 
 
 def _finite(x: float) -> float | None:

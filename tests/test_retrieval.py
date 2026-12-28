@@ -16,6 +16,7 @@ from metaretrieval import (
     SplitRing,
     Stack,
     Verdict,
+    load_result,
     retrieve,
     retrieve_nonmagnetic,
 )
@@ -139,6 +140,31 @@ def test_choosing_a_branch_is_recorded():
     np.testing.assert_allclose(again.epsilon, result.epsilon)
     with pytest.raises(ValueError, match="no branch 99"):
         retrieve(s, 2e-3).select(99)
+
+
+@pytest.mark.parametrize("method", [retrieve, retrieve_nonmagnetic])
+def test_a_branch_chosen_by_hand_passes_the_same_checks(method, tmp_path):
+    f = np.linspace(9.6e9, 10.4e9, 41)
+    s, other = (slab(4 - 0.1j, 1.3, d, f=f) for d in (40e-3, 25e-3))
+    options = {"period": 5e-3, "noise": 5e-3, "second": (other, 24e-3)}
+    asked = method(s, 40e-3, branch=0, **options)
+    found = method(s, 40e-3, **options)
+    path = found.save(tmp_path / "r.json")
+    for result in (found, load_result(path)):
+        picked = result.select(0)
+        assert codes(picked) == codes(asked) != set()
+        assert picked.verdicts == asked.verdicts
+        assert picked.second[1] == 24e-3
+
+
+def test_picking_a_branch_does_not_certify_a_structured_sample():
+    f = np.linspace(9.6e9, 10.4e9, 41)
+    s = slab(4 - 0.1j, 1.3, 40e-3, f=f)
+    unclear = retrieve(s, 40e-3, period=2e-3, noise=5e-3)
+    assert unclear.verdict is Verdict.AMBIGUOUS_BRANCH
+    picked = unclear.select(0)
+    assert "ONE_THICKNESS" in codes(picked)
+    assert picked.verdict is not Verdict.LOCAL_MODEL_SUPPORTED
 
 
 def test_half_wave_point_is_flagged_and_nonmagnetic_retrieval_survives_it():
