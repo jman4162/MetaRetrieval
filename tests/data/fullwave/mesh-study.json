@@ -1,0 +1,99 @@
+{
+ "note": "Loop with continuous wire: frequency of least transmission against the mesh. Run with earlier versions of the scripts in examples/fullwave, on the same geometry.",
+ "edgefem": [
+  {
+   "edge_mm": 0.12,
+   "growth_per_mm": 0.35,
+   "largest_mm": 0.7,
+   "tetrahedra": 18046,
+   "points": 7,
+   "dip_ghz": 5.767
+  },
+  {
+   "edge_mm": 0.03,
+   "growth_per_mm": 0.6,
+   "largest_mm": 0.7,
+   "tetrahedra": 47816,
+   "points": 7,
+   "dip_ghz": 5.955
+  },
+  {
+   "edge_mm": 0.015,
+   "growth_per_mm": 0.6,
+   "largest_mm": 0.7,
+   "tetrahedra": 94576,
+   "points": 7,
+   "dip_ghz": 6.026
+  },
+  {
+   "edge_mm": 0.008,
+   "growth_per_mm": 0.6,
+   "largest_mm": 0.7,
+   "tetrahedra": 172013,
+   "points": 5,
+   "dip_ghz": 6.059
+  },
+  {
+   "edge_mm": 0.06,
+   "growth_per_mm": 0.5,
+   "largest_mm": 0.7,
+   "tetrahedra": 28236,
+   "points": 7,
+   "dip_ghz": 5.923
+  },
+  {
+   "edge_mm": 0.06,
+   "growth_per_mm": 0.35,
+   "largest_mm": 0.5,
+   "tetrahedra": 47366,
+   "points": 4,
+   "dip_ghz": 5.97
+  },
+  {
+   "edge_mm": 0.06,
+   "growth_per_mm": 0.25,
+   "largest_mm": 0.7,
+   "tetrahedra": 65248,
+   "points": 4,
+   "dip_ghz": 6.027
+  },
+  {
+   "edge_mm": 0.03,
+   "growth_per_mm": 0.4,
+   "largest_mm": 0.7,
+   "tetrahedra": 82157,
+   "points": 4,
+   "dip_ghz": 6.059
+  },
+  {
+   "edge_mm": 0.02,
+   "growth_per_mm": 0.4,
+   "largest_mm": 0.6,
+   "tetrahedra": 130350,
+   "points": 22,
+   "dip_ghz": 6.093
+  }
+ ],
+ "openems": [
+  {
+   "step_mm": 0.2,
+   "cells": 27255,
+   "dip_ghz": 6.171
+  },
+  {
+   "step_mm": 0.1,
+   "cells": 67797,
+   "dip_ghz": 6.202
+  },
+  {
+   "step_mm": 0.05,
+   "cells": 259290,
+   "dip_ghz": 6.237
+  },
+  {
+   "step_mm": 0.035,
+   "cells": 529724,
+   "dip_ghz": 6.224
+  }
+ ]
+}
