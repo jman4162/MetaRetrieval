@@ -37,17 +37,12 @@ def _gap(f: np.ndarray, a: Candidate, f_other: np.ndarray, b: Candidate) -> np.n
     return np.asarray(np.maximum(*parts))
 
 
-def match(candidates: Sequence[Candidate], second: RetrievalResult) -> int | None:
-    """Candidate that agrees with some branch of a second thickness, if only one does."""
+def match(candidates: Sequence[Candidate], second: RetrievalResult) -> list[int]:
+    """Positions of the candidates that agree with some branch of a second thickness."""
     f = second.frequency
     size = [min(_median(_gap(f, c, f, other)) for other in second.candidates) for c in candidates]
-    order = np.argsort(size)
-    best = int(order[0])
-    if not size[best] < AGREEMENT:
-        return None
-    if len(order) > 1 and size[order[1]] < 3 * max(size[best], 1e-3):
-        return None
-    return best
+    close = min(AGREEMENT, 3 * max(min(size), 1e-3))
+    return [i for i, gap in enumerate(size) if gap < close]
 
 
 def _median(x: np.ndarray) -> float:
@@ -144,7 +139,7 @@ def _conditioning(result: RetrievalResult, errors: Errors) -> list[Finding]:
         _, decay = invert((s.s11 + s.s22) / 2, (s.s21 + s.s12) / 2)
         with np.errstate(invalid="ignore"):
             turns = np.round((result.best.gamma * d - decay).imag / (2 * np.pi))
-        eps_std, mu_std = propagate(s, d, turns, unit, invert)[1](0)
+        eps_std, mu_std = propagate(s, d, turns, unit, invert)(0)
     else:
         eps_std = propagate_nonmagnetic(s, d, result.epsilon, unit)
         mu_std = np.zeros_like(eps_std)

@@ -12,6 +12,7 @@ from metaretrieval import (
     Layer,
     Lorentz,
     RectangularWaveguide,
+    SParameters,
     SplitRing,
     Stack,
     Verdict,
@@ -56,13 +57,36 @@ def test_round_trip(fixture, eps, mu, d):
 
 @pytest.mark.parametrize("d", [2e-3, 11e-3, 26e-3, 61e-3])
 @pytest.mark.parametrize("fixture", FIXTURES, ids=str)
-def test_branch_is_found_for_thick_slabs(d, fixture):
-    result = retrieve(slab(4 - 0.05j, 1.2 - 0.01j, d, fixture), d)
-    assert result.chosen is not None
-    good = result.verdict_mask(Verdict.LOCAL_MODEL_SUPPORTED)
-    assert good.mean() > 0.6
-    np.testing.assert_allclose(result.epsilon[good], 4 - 0.05j, rtol=1e-7)
-    np.testing.assert_allclose(result.mu[good], 1.2 - 0.01j, rtol=1e-7)
+def test_thick_slabs_get_the_right_branch_or_none(d, fixture):
+    eps, mu = 4 - 0.05j, 1.2 - 0.01j
+    s = slab(eps, mu, d, fixture)
+    alone = retrieve(s, d)
+    settled = retrieve(s, d, second=(slab(eps, mu, 2e-3, fixture), 2e-3))
+    assert settled.chosen is not None
+    if fixture == TEM() or d == 2e-3:
+        assert alone.chosen is not None
+    if alone.chosen is None:
+        # Off normal incidence one thickness fits other passive materials as well.
+        assert alone.verdict is Verdict.AMBIGUOUS_BRANCH
+        assert settled.best.branch in [c.branch for c in alone.likeliest()]
+    for result in (alone, settled):
+        if result.chosen is not None:
+            good = result.verdict_mask(Verdict.LOCAL_MODEL_SUPPORTED)
+            assert good.mean() > 0.6
+            np.testing.assert_allclose(result.epsilon[good], eps, rtol=1e-7)
+            np.testing.assert_allclose(result.mu[good], mu, rtol=1e-7)
+
+
+def test_noise_on_a_low_loss_slab_does_not_flip_the_wave():
+    f = np.linspace(2e9, 18e9, 161)
+    clean = slab(4 - 0.02j, 1, 8e-3, f=f)
+    for seed in range(5):
+        rng = np.random.default_rng(seed)
+        error = 3e-3 * (rng.normal(size=clean.s.shape) + 1j * rng.normal(size=clean.s.shape))
+        s = SParameters(f, clean.s + error, clean.fixture)
+        result = retrieve_nonmagnetic(s, 8e-3, noise=3e-3)
+        assert codes(result) == set()
+        assert np.all(result.index.real > 0)
 
 
 def test_in_band_resonance_keeps_its_branch():

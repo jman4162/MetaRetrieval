@@ -70,7 +70,12 @@ class Finding:
 
 @dataclass(frozen=True, eq=False)
 class Candidate:
-    """One branch: the material that reproduces the data with this number of extra turns."""
+    """One branch: the material that reproduces the data with this number of extra turns.
+
+    ``turns_off`` and ``turns_error`` come from the dispersion, ``nonmagnetic_off`` is the
+    distance of the permeability from one and ``nonmagnetic_noise`` what noise alone would give,
+    all in turns; see ``metaretrieval.branches``.
+    """
 
     branch: int
     gamma: ComplexArray
@@ -80,6 +85,9 @@ class Candidate:
     index: ComplexArray
     turns_off: float
     turns_error: float
+    nonmagnetic_off: float
+    nonmagnetic_noise: float
+    gain: bool
     misfit: float
 
 
@@ -111,13 +119,21 @@ class RetrievalResult:
     def best(self) -> Candidate:
         """The chosen candidate."""
         if self.chosen is None:
-            likely = sorted(self.candidates, key=lambda c: abs(c.turns_off))[:3]
-            names = ", ".join(str(c.branch) for c in likely)
+            names = ", ".join(str(c.branch) for c in self.likeliest())
             raise AmbiguousBranchError(
                 f"{self.branch_reason} Likeliest branches: {names}. Pass a second thickness, a "
                 "wider band or a thinner sample, or pick one with select(branch)."
             )
         return self.candidates[self.chosen]
+
+    def likeliest(self, count: int = 3) -> list[Candidate]:
+        """Return the candidates that come nearest to passing either test of the branch."""
+
+        def distance(c: Candidate) -> float:
+            off = abs(c.turns_off) + c.turns_error + (1.0 if c.gain else 0.0)
+            return min(off if np.isfinite(off) else 1e9, c.nonmagnetic_off)
+
+        return sorted(self.candidates, key=distance)[:count]
 
     @property
     def epsilon(self) -> ComplexArray:
@@ -240,6 +256,9 @@ class RetrievalResult:
                     "branch": c.branch,
                     "turns_off": _finite(c.turns_off),
                     "turns_error": _finite(c.turns_error),
+                    "nonmagnetic_off": _finite(c.nonmagnetic_off),
+                    "nonmagnetic_noise": _finite(c.nonmagnetic_noise),
+                    "gain": c.gain,
                     "misfit": _finite(c.misfit),
                     "epsilon": _pack(c.epsilon),
                     "mu": _pack(c.mu),
@@ -283,6 +302,9 @@ def load_result(path: str | Path) -> RetrievalResult:
             index=_unpack(c["index"]),
             turns_off=_number(c["turns_off"]),
             turns_error=_number(c["turns_error"]),
+            nonmagnetic_off=_number(c["nonmagnetic_off"]),
+            nonmagnetic_noise=_number(c["nonmagnetic_noise"]),
+            gain=c["gain"],
             misfit=_number(c["misfit"]),
         )
         for c in data["candidates"]

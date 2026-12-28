@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from metaretrieval.conventions import ComplexArray, FloatArray, wavenumber
+from metaretrieval.conventions import ComplexArray, FloatArray
 from metaretrieval.forward import slab_scattering
 from metaretrieval.sparams import SParameters
 
@@ -36,8 +36,8 @@ def _combine(circular: list[ComplexArray], real: list[ComplexArray]) -> ComplexA
 
 def propagate(
     s: SParameters, thickness: float, turns: FloatArray, errors: Errors, invert: Inverse
-) -> tuple[FloatArray, Callable[[int], Pair]]:
-    """Spread of the index, and a function from the branch to the spreads of eps and mu."""
+) -> Callable[[int], Pair]:
+    """Return a function from the branch to the spreads of eps and mu."""
     f, fixture = s.frequency, s.fixture
     r, t = (s.s11 + s.s22) / 2, (s.s21 + s.s12) / 2
     g0 = fixture.air_gamma(f)
@@ -47,9 +47,9 @@ def propagate(
         gamma: ComplexArray = np.asarray(
             (decay + 2j * np.pi * (turns + m)) / d, dtype=np.complex128
         )
-        return np.stack([*fixture.material(f, gamma, z), gamma / wavenumber(f)])
+        return np.stack(fixture.material(f, gamma, z))
 
-    def spread(m: int) -> ComplexArray:
+    def spread(m: int) -> Pair:
         with np.errstate(all="ignore"):
             by_r = (material(r + _STEP, t, thickness, m) - material(r - _STEP, t, thickness, m)) / (
                 2 * _STEP
@@ -60,7 +60,7 @@ def propagate(
             h = _STEP * thickness
             by_d = (material(r, t, thickness + h, m) - material(r, t, thickness - h, m)) / (2 * h)
             sigma = errors.noise / np.sqrt(2)  # each is the mean of two entries
-            return _combine(
+            both = _combine(
                 [by_r * sigma, by_t * sigma],
                 [
                     by_d * errors.thickness,
@@ -68,9 +68,9 @@ def propagate(
                     (by_r * g0 * s.s22 + by_t * g0 * t) * errors.planes,
                 ],
             )
+            return both[0], both[1]
 
-    along = spread(0)[2]  # gamma / k0 = j n, so the real index is its imaginary part
-    return along.imag, lambda m: (spread(m)[0], spread(m)[1])
+    return spread
 
 
 def propagate_nonmagnetic(

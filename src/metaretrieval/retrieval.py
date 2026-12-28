@@ -9,7 +9,7 @@ from typing import Any
 import numpy as np
 
 from metaretrieval import diagnostics
-from metaretrieval.branches import pick, turns_off
+from metaretrieval.branches import Evidence, nonmagnetic_off, pick, turns_off
 from metaretrieval.conventions import C0, ComplexArray, FloatArray, wavenumber
 from metaretrieval.fixtures import Fixture
 from metaretrieval.forward import slab_scattering
@@ -17,7 +17,7 @@ from metaretrieval.result import Candidate, Finding, RetrievalResult, Verdict
 from metaretrieval.sparams import SParameters
 from metaretrieval.uncertainty import Errors, propagate, propagate_nonmagnetic
 
-MAX_INDEX = 10.0  # candidates beyond this index at mid-band are not listed
+MAX_INDEX = 10.0  # default limit on the index at mid-band
 
 
 @dataclass(frozen=True, eq=False)
@@ -71,27 +71,31 @@ def _index(f: FloatArray, gamma: ComplexArray, eps: ComplexArray, mu: ComplexArr
         return np.where(flip, -n, n)
 
 
-def _branch_range(decay: ComplexArray, f: FloatArray, thickness: float) -> range:
-    """Branches whose index at mid-band stays within ``MAX_INDEX``, and always -1, 0 and 1."""
+def _branch_range(decay: ComplexArray, f: FloatArray, thickness: float, max_index: float) -> range:
+    """Branches whose index at mid-band stays within ``max_index``, and always -1, 0 and 1."""
     phase = decay.imag[np.isfinite(decay)]
     middle = float(np.median(phase)) / (2 * np.pi) if phase.size else 0.0
-    reach = MAX_INDEX * float(np.median(f)) * thickness / C0
+    reach = max_index * float(np.median(f)) * thickness / C0
     return range(min(-1, math.ceil(-reach - middle)), max(1, math.floor(reach - middle)) + 1)
 
 
-def _check(thickness: float, errors: Errors, period: float | None) -> None:
+def _check(thickness: float, errors: Errors, period: float | None, max_index: float) -> None:
     if not (math.isfinite(thickness) and thickness > 0):
         raise ValueError(f"thickness must be positive, in metres, got {thickness}")
     if period is not None and not (math.isfinite(period) and period > 0):
         raise ValueError(f"period must be positive, in metres, got {period}")
+    if not max_index > 0:
+        raise ValueError(f"max_index must be positive, got {max_index}")
     if min(errors.noise, errors.thickness, errors.planes) < 0:
         raise ValueError("standard deviations must not be negative")
 
 
 def _decide(
+    f: FloatArray,
     candidates: list[Candidate],
     branch: int | None,
     second: RetrievalResult | None,
+    max_index: float,
 ) -> tuple[int | None, str]:
     """Choose a branch and say why."""
     if branch is not None:
@@ -100,18 +104,31 @@ def _decide(
                 return i, f"Branch {branch} chosen by the caller."
         raise ValueError(f"no branch {branch}; candidates are {[c.branch for c in candidates]}")
     if second is not None:
-        found = diagnostics.match(candidates, second)
-        if found is not None:
-            return found, "The only branch whose material fits both thicknesses."
-        return None, "No single branch fits both thicknesses."
-    chosen = pick([(c.turns_off, c.turns_error) for c in candidates])
+        left = diagnostics.match(candidates, second)
+        if not left:
+            return None, "No branch fits both thicknesses."
+        if len(left) == 1:
+            return left[0], "The only branch whose material fits both thicknesses."
+        chosen, reason = _decide(f, [candidates[i] for i in left], None, None, max_index)
+        return None if chosen is None else left[chosen], reason
+    sizes = [abs(float(np.nanmedian(c.index.real))) for c in candidates]
+    small = [i for i, size in enumerate(sizes) if size <= max_index]
+    if len(small) == 1:
+        return small[0], f"Every other branch needs an index above {max_index:g}."
+    evidence = [
+        Evidence(c.turns_off, c.turns_error, c.nonmagnetic_off, c.nonmagnetic_noise, c.gain)
+        for c in candidates
+    ]
+    chosen = pick(evidence, math.log(f[-1] / f[0]))
     if chosen is None:
         return None, "The band, noise or dispersion does not single out one phase branch."
     c = candidates[chosen]
+    if evidence[chosen].is_nonmagnetic:
+        return chosen, "The only branch whose permeability is one across the band."
     return chosen, (
-        f"The index follows from the absorption in the band to within {abs(c.turns_off):.2f} "
-        f"turns (standard error {c.turns_error:.2f}). This assumes no strong absorption just "
-        "outside the band."
+        "The only branch where neither eps nor mu falls faster with frequency than its loss "
+        f"allows, to within {abs(c.turns_off):.2f} turns (standard error {c.turns_error:.2f}). "
+        "It is wrong if both absorb strongly outside the band."
     )
 
 
@@ -122,6 +139,7 @@ def retrieve(
     period: float | None = None,
     second: tuple[SParameters, float] | None = None,
     branch: int | None = None,
+    max_index: float = MAX_INDEX,
     noise: float = 0.0,
     thickness_std: float = 0.0,
     plane_std: float = 0.0,
@@ -142,6 +160,9 @@ def retrieve(
         S-parameters and thickness of another sample of the same material.
     branch
         Number of extra turns of phase, to override the choice.
+    max_index
+        Largest size of the refractive index to consider, as the median over the band. For a thin
+        sample this alone can settle the branch.
     noise, thickness_std, plane_std
         Standard deviations: of each real and imaginary part of S, of the thickness, and of the
         position of each reference plane.
@@ -150,20 +171,23 @@ def retrieve(
         sign, which a dielectric and a purely magnetic slab trigger alike.
     """
     errors = Errors(noise, thickness_std, plane_std)
-    _check(thickness, errors, period)
+    _check(thickness, errors, period, max_index)
     f, fixture = sparams.frequency, sparams.fixture
     r, t = mean_response(sparams)
     slab = _solve(r, t)
-    spread, stds = propagate(sparams, thickness, slab.turns, errors, invert)
-    candidates = []
-    for m in _branch_range(slab.decay, f, thickness):
+    stds_of = propagate(sparams, thickness, slab.turns, errors, invert)
+    candidates, stds = [], []
+    for m in _branch_range(slab.decay, f, thickness, max_index):
         gamma = (slab.decay + 2j * np.pi * m) / thickness
         with np.errstate(all="ignore"):
             eps, mu = fixture.material(f, gamma, slab.impedance)
-        candidates.append(_candidate(sparams, thickness, m, gamma, slab.impedance, eps, mu, spread))
+        stds.append(stds_of(m))
+        candidates.append(
+            _candidate(sparams, thickness, m, gamma, slab.impedance, (eps, mu), stds[-1])
+        )
     other = None if second is None else retrieve(second[0], second[1], branch=0)
-    chosen, reason = _decide(candidates, branch, other)
-    options = _options(errors, period, second)
+    chosen, reason = _decide(f, candidates, branch, other, max_index)
+    options = _options(errors, period, second, max_index)
     result = RetrievalResult(
         sparams,
         thickness,
@@ -173,7 +197,7 @@ def retrieve(
         reason,
         (),
         options,
-        tuple(stds(c.branch) for c in candidates),
+        tuple(stds),
     )
     findings = diagnostics.examine(result, period, other, errors)
     if not reflection_sign_verified:
@@ -188,6 +212,7 @@ def retrieve_nonmagnetic(
     period: float | None = None,
     second: tuple[SParameters, float] | None = None,
     branch: int | None = None,
+    max_index: float = MAX_INDEX,
     noise: float = 0.0,
     thickness_std: float = 0.0,
     plane_std: float = 0.0,
@@ -198,7 +223,7 @@ def retrieve_nonmagnetic(
     choose the branch. The parameters are those of ``retrieve``.
     """
     errors = Errors(noise, thickness_std, plane_std)
-    _check(thickness, errors, period)
+    _check(thickness, errors, period, max_index)
     f, fixture = sparams.frequency, sparams.fixture
     r, t = mean_response(sparams)
     slab = _solve(r, t)
@@ -206,16 +231,20 @@ def retrieve_nonmagnetic(
     kt = fixture.transverse_wavenumber(f)
     found: list[Candidate] = []
     middle = float(np.nanmedian(slab.decay.imag)) if np.isfinite(slab.decay).any() else 0.0
-    for m in _branch_range(slab.decay, f, thickness):
+    for m in _branch_range(slab.decay, f, thickness, max_index):
         if m != 0 and middle + 2 * np.pi * m < 0:
             continue  # the same permittivity as a forward wave
         gamma = (slab.decay + 2j * np.pi * m) / thickness
         eps = _least_squares(fixture, f, thickness, (kt**2 - gamma**2) / wavenumber(f) ** 2, r, t)
         gamma = fixture.gamma(f, eps, one)
+        # With loss the phase advances. Noise can turn a little loss into gain, for which the
+        # decaying wave runs backwards; stay on the forward one.
+        gamma = np.where(gamma.imag < 0, -gamma, gamma)
         z = fixture.impedance(f, gamma, eps, one)
         std = propagate_nonmagnetic(sparams, thickness, eps, errors)
-        spread = np.abs(std.real) / (2 * np.sqrt(np.abs(eps)) + 1e-12)
-        found.append(_candidate(sparams, thickness, m, gamma, z, eps, one, spread))
+        found.append(
+            _candidate(sparams, thickness, m, gamma, z, (eps, one), (std, np.zeros_like(std)))
+        )
     # Starts from different branches can end in the same solution; keep its best version.
     candidates: list[Candidate] = []
     for c in sorted(found, key=lambda c: c.misfit):
@@ -234,7 +263,7 @@ def retrieve_nonmagnetic(
         chosen: int | None = int(order[0])
         reason = "With permeability one, only this branch gives the measured reflection."
     else:
-        chosen, reason = _decide(candidates, branch, other)
+        chosen, reason = _decide(f, candidates, branch, other, max_index)
     result = RetrievalResult(
         sparams,
         thickness,
@@ -243,7 +272,7 @@ def retrieve_nonmagnetic(
         chosen,
         reason,
         (),
-        _options(errors, period, second),
+        _options(errors, period, second, max_index),
         tuple(stds),
     )
     return _with(result, diagnostics.examine(result, period, other, errors))
@@ -292,22 +321,46 @@ def _candidate(
     branch: int,
     gamma: ComplexArray,
     z: ComplexArray,
-    eps: ComplexArray,
-    mu: ComplexArray,
-    spread: FloatArray,
+    values: tuple[ComplexArray, ComplexArray],
+    stds: tuple[ComplexArray, ComplexArray],
 ) -> Candidate:
     f = sparams.frequency
+    eps, mu = values
     n = _index(f, gamma, eps, mu)
-    good = np.isfinite(n) & np.isfinite(spread)
-    off, error = float("nan"), float("inf")
+    with np.errstate(all="ignore"):
+        half = 1j * np.pi / thickness
+        more = sparams.fixture.material(f, gamma + half, z)
+        less = sparams.fixture.material(f, gamma - half, z)
+        steps = tuple(a - b for a, b in zip(more, less, strict=True))
+        r_fit, t_fit = slab_scattering(gamma, z, thickness)
+    good = np.isfinite(n)
+    for x in (*values, *steps, *stds):
+        good &= np.isfinite(x)
+    # A permeability that is exactly one was assumed, and says nothing about the branch.
+    use = [0] if np.all(mu == 1) else [0, 1]
+    off, error, gain = float("nan"), float("inf"), False
+    nonmagnetic = (float("inf"), 0.0)
     if good.sum() >= 4:
-        off, error = turns_off(f[good], n[good], thickness, spread[good])
+        if len(use) == 2:
+            nonmagnetic = nonmagnetic_off(mu[good], steps[1][good], stds[1][good])
+        gain = any(_gains(values[k][good], stds[k][good]) for k in use)
+        off, error = turns_off(
+            f[good],
+            [values[k][good] for k in use],
+            [steps[k][good] for k in use],
+            [stds[k].real[good] for k in use],
+        )
     r, t = mean_response(sparams)
     with np.errstate(all="ignore"):
-        r_fit, t_fit = slab_scattering(gamma, z, thickness)
         gap = np.abs(r_fit - r) ** 2 + np.abs(t_fit - t) ** 2
     misfit = float(np.sqrt(np.nanmean(gap))) if np.isfinite(gap).any() else float("nan")
-    return Candidate(branch, gamma, z, eps, mu, n, off, error, misfit)
+    return Candidate(branch, gamma, z, eps, mu, n, off, error, *nonmagnetic, gain, misfit)
+
+
+def _gains(value: ComplexArray, std: ComplexArray) -> bool:
+    """Whether a tenth of the points show gain beyond the noise and one percent of the value."""
+    beyond = value.imag > 3 * std.imag + 0.01 * np.abs(value)
+    return bool(np.mean(beyond) > 0.1)
 
 
 def _sign_check(result: RetrievalResult) -> list[Finding]:
@@ -339,7 +392,10 @@ def _sign_check(result: RetrievalResult) -> list[Finding]:
 
 
 def _options(
-    errors: Errors, period: float | None, second: tuple[SParameters, float] | None
+    errors: Errors,
+    period: float | None,
+    second: tuple[SParameters, float] | None,
+    max_index: float,
 ) -> dict[str, Any]:
     return {
         "noise": errors.noise,
@@ -347,6 +403,7 @@ def _options(
         "plane_std": errors.planes,
         "period": period,
         "second_thickness": None if second is None else second[1],
+        "max_index": max_index,
     }
 
 

@@ -89,6 +89,7 @@ convention = "numpy"
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D", "ARG"]
 "examples/**" = ["D"]
+"benchmarks/**" = ["ARG001"]
 
 [tool.mypy]
 strict = true
