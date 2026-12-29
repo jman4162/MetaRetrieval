@@ -42,7 +42,8 @@ s = edgefem.from_sweep(frequency, matrices, air=(6e-3, 6e-3))  # ports back to t
 
 `set_region` accepts magnetic, lossy and negative materials. It needs
 `MaxwellParams.set_eps_r_region`, and the ports for plane waves need `build_tem_port` or
-`build_floquet_port`; both are on EdgeFEM's branch `feat/tem-and-floquet-ports`.
+`build_floquet_port`. Both ports come with [EdgeFEM #28](https://github.com/jman4162/EdgeFEM/pull/28) and are in no EdgeFEM release
+yet (1.1.1 does not have them).
 
 ## Scripts and agents
 
