@@ -17,12 +17,16 @@ keywords = [
   "effective-medium",
   "electromagnetics",
   "homogenization",
+  "material-characterization",
   "metamaterials",
+  "metasurface",
+  "microwave",
   "nicolson-ross-weir",
   "permeability",
   "permittivity",
   "s-parameters",
   "touchstone",
+  "waveguide",
 ]
 classifiers = [
   "Development Status :: 3 - Alpha",
@@ -45,6 +49,7 @@ metaretrieval = "metaretrieval.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/jman4162/MetaRetrieval"
+Documentation = "https://github.com/jman4162/MetaRetrieval/tree/main/docs"
 Source = "https://github.com/jman4162/MetaRetrieval"
 Issues = "https://github.com/jman4162/MetaRetrieval/issues"
 Changelog = "https://github.com/jman4162/MetaRetrieval/blob/main/CHANGELOG.md"
