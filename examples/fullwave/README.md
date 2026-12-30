@@ -5,7 +5,7 @@ The curves in `tests/data/fullwave` come from these scripts. The tests and
 
 | Script | Solver | Writes |
 |---|---|---|
-| `edgefem_slabs.py` | EdgeFEM with [#28](https://github.com/jman4162/EdgeFEM/pull/28) | seven slabs, 1 mm mesh |
+| `edgefem_slabs.py` | EdgeFEM from `main`, with [#28](https://github.com/jman4162/EdgeFEM/pull/28) | seven slabs, 1 mm mesh |
 | `edgefem_loop.py` | the same | loop and wire cell |
 | `openems_loop.py` | openEMS 0.37.0rc1 (27dcde1c2) | loop and wire cell, one or two cells deep |
 
