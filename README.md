@@ -1,5 +1,6 @@
 # MetaRetrieval
 
+[![PyPI](https://img.shields.io/pypi/v/metaretrieval)](https://pypi.org/project/metaretrieval/)
 [![CI](https://github.com/jman4162/MetaRetrieval/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jman4162/MetaRetrieval/actions/workflows/ci.yml)
 [![Validation](https://img.shields.io/badge/validation-23%20of%2025%20checks%20met-blue)](https://github.com/jman4162/MetaRetrieval/blob/main/docs/validation.md)
 [![Python](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fjman4162%2FMetaRetrieval%2Fmain%2Fpyproject.toml)](https://github.com/jman4162/MetaRetrieval/blob/main/pyproject.toml)
@@ -41,10 +42,10 @@ design metamaterial and metasurface unit cells.
 ## Install
 
 ```bash
-pip install git+https://github.com/jman4162/MetaRetrieval
+pip install metaretrieval
 ```
 
-Python 3.11 or later, with NumPy, SciPy and Matplotlib. There is no PyPI release yet.
+Python 3.11 or later, with NumPy, SciPy and Matplotlib.
 
 ## Quick start
 
@@ -173,9 +174,8 @@ If you use MetaRetrieval in academic work, please cite the version you used:
 }
 ```
 
-Version 0.1.0 is not released yet, so add the commit, which `pip freeze` shows:
-`note = {commit ...}`. BibTeX styles that do not know `@software` treat it as `@misc`. Please also
-cite the method you rely on; the papers are listed under
+BibTeX styles that do not know `@software` treat it as `@misc`. Please also cite the method you rely
+on; the papers are listed under
 [references](https://github.com/jman4162/MetaRetrieval/blob/main/docs/theory.md#references).
 
 ## License

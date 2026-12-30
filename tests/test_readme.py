@@ -25,6 +25,12 @@ def test_one_version_everywhere():
     assert re.search(r"version = \{(\S+)\}", README)[1] == version
 
 
+def test_one_release_date():
+    heading = re.search(r"^## (\S+) \((.+)\)$", read("CHANGELOG.md"), re.MULTILINE)
+    released = re.search(r'^date-released: "(\S+)"$', read("CITATION.cff"), re.MULTILINE)
+    assert heading[2] == released[1]
+
+
 def test_the_score_is_the_one_on_the_validation_page():
     met, total = re.search(r"(\d+) of (\d+) checks with a bar", read("docs/validation.md")).groups()
     assert f"validation-{met}%20of%20{total}%20checks%20met" in README
