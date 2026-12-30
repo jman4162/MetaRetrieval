@@ -9,6 +9,14 @@ authors:
 version: 0.1.0
 date-released: "2026-12-29"
 license: Apache-2.0
+doi: 10.5281/zenodo.25776285
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25776285
+    description: all versions
+  - type: doi
+    value: 10.5281/zenodo.25776286
+    description: version 0.1.0
 repository-code: "https://github.com/jman4162/MetaRetrieval"
 keywords:
   - permittivity

@@ -1,6 +1,7 @@
 # MetaRetrieval
 
 [![PyPI](https://img.shields.io/pypi/v/metaretrieval)](https://pypi.org/project/metaretrieval/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25776285.svg)](https://doi.org/10.5281/zenodo.25776285)
 [![CI](https://github.com/jman4162/MetaRetrieval/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jman4162/MetaRetrieval/actions/workflows/ci.yml)
 [![Validation](https://img.shields.io/badge/validation-23%20of%2025%20checks%20met-blue)](https://github.com/jman4162/MetaRetrieval/blob/main/docs/validation.md)
 [![Python](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fjman4162%2FMetaRetrieval%2Fmain%2Fpyproject.toml)](https://github.com/jman4162/MetaRetrieval/blob/main/pyproject.toml)
@@ -165,14 +166,19 @@ If you use MetaRetrieval in academic work, please cite the version you used:
 
 ```bibtex
 @software{hodge2026metaretrieval,
-  author  = {Hodge, John},
-  title   = {{MetaRetrieval}: Effective permittivity and permeability from {S}-parameters},
-  year    = {2026},
-  version = {0.1.0},
-  url     = {https://github.com/jman4162/MetaRetrieval},
-  license = {Apache-2.0}
+  author    = {Hodge, John},
+  title     = {{MetaRetrieval}: Effective permittivity and permeability from {S}-parameters},
+  year      = {2026},
+  version   = {0.1.0},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25776286},
+  url       = {https://github.com/jman4162/MetaRetrieval},
+  license   = {Apache-2.0}
 }
 ```
+
+This DOI is for version 0.1.0. [10.5281/zenodo.25776285](https://doi.org/10.5281/zenodo.25776285)
+always leads to the latest version, and lists the DOI of each one.
 
 BibTeX styles that do not know `@software` treat it as `@misc`. Please also cite the method you rely
 on; the papers are listed under
