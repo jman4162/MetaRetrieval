@@ -22,13 +22,23 @@ README = read("README.md")
 def test_one_version_everywhere():
     version = tomllib.loads(read("pyproject.toml"))["project"]["version"]
     assert re.search(r"^version: (\S+)$", read("CITATION.cff"), re.MULTILINE)[1] == version
-    assert re.search(r"version = \{(\S+)\}", README)[1] == version
+    assert re.search(r"version += \{(\S+)\}", README)[1] == version
 
 
 def test_one_release_date():
     heading = re.search(r"^## (\S+) \((.+)\)$", read("CHANGELOG.md"), re.MULTILINE)
     released = re.search(r'^date-released: "(\S+)"$', read("CITATION.cff"), re.MULTILINE)
     assert heading[2] == released[1]
+
+
+def test_the_doi_belongs_to_the_version_cited():
+    """A new version has no DOI until it is released; until then cite the one for all versions."""
+    entries = re.findall(r"value: (\S+)\n +description: (.+)", read("CITATION.cff"))
+    dois = {description: doi for doi, description in entries}
+    version = re.search(r"version += \{(\S+)\}", README)[1]
+    cited = re.search(r"doi += \{(\S+)\}", README)[1]
+    assert cited == dois.get(f"version {version}", dois["all versions"])
+    assert f"badge/DOI/{dois['all versions']}.svg" in README
 
 
 def test_the_score_is_the_one_on_the_validation_page():
